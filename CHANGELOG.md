@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **Install hints that work.** fdroidkit is not on PyPI, yet some error messages and docs said
+  `pip install 'fdroidkit[play]'` or `'fdroidkit[site]'`, which fails ("No matching distribution")
+  and would install a stranger's package if anyone took the name. Docs now give the git URL with
+  the extra (`pip install "fdroidkit[play] @ git+https://github.com/oxisoft/fdroid-kit@v0.1.10"`),
+  runtime messages name the missing extra and point to README Install, and a test fails on any
+  bare PyPI install hint in the repo.
+
 ## 0.1.10 (2026-11-25)
 
 - **Bring your own theme.** `site.base_css: false` makes the generated site.css hold only the

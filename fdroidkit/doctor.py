@@ -322,7 +322,7 @@ def check_landing(rep: Report, net: Net, url: str, site: str, key: str) -> None:
     if svg is None:
         rep.add("landing", "qr.svg", "fail", "the page links qr.svg, but it is missing")
     elif fresh is None:
-        rep.add("landing", "qr.svg", "skip", "cannot decode: pip install 'fdroidkit[site]' (qrcode)")
+        rep.add("landing", "qr.svg", "skip", "cannot decode: needs the 'site' extra (qrcode), see README Install")
     else:
         same = _qr_modules(fresh) == _qr_modules(svg.decode("utf-8", "replace"))
         rep.add("landing", "qr.svg", "ok" if same else "fail",

@@ -239,7 +239,7 @@ def write_icon(src: Path, dst: Path) -> None:
 
 
 def qr_svg(payload: str) -> str | None:
-    """Add-repo QR as SVG (pip install 'fdroidkit[site]'); None without the qrcode package."""
+    """Add-repo QR as SVG (needs the 'site' extra: qrcode); None without the qrcode package."""
     try:
         import qrcode
         import qrcode.image.svg
@@ -478,7 +478,7 @@ def render(repo: Path, out: Path, runner: Callable | None = None, log: Callable 
     if svg:
         (out / "qr.svg").write_text(svg)
     else:
-        log("fdroidkit site: no QR (pip install 'fdroidkit[site]' for the qrcode package)")
+        log("fdroidkit site: no QR (install fdroidkit with the 'site' extra for the qrcode package, see README Install)")
     has_logo = False
     repo_icon = pick(meta.get("icon"))
     if isinstance(repo_icon, dict):

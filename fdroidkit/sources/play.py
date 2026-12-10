@@ -18,7 +18,10 @@ def client(sa_file: str):
         from google.oauth2 import service_account
         from googleapiclient.discovery import build
     except ImportError as e:  # pragma: no cover - depends on the extra
-        raise RuntimeError("--source play needs: pip install 'fdroidkit[play]'") from e
+        raise RuntimeError(
+            "--source play needs the 'play' extra (google-api-python-client, google-auth): "
+            "install fdroidkit as fdroidkit[play] from its git URL, see README Install"
+        ) from e
     creds = service_account.Credentials.from_service_account_file(sa_file, scopes=[SCOPE])
     return build("androidpublisher", "v3", credentials=creds, cache_discovery=False)
 

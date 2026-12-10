@@ -144,7 +144,8 @@ fdroidkit --repo /srv/fdroid publish com.example.app 42 1.4.0 --source file --ap
 
 Tools are found on their own: build-tools from `--build-tools`, `$ANDROID_HOME`, `sdk_path` in
 config.yml or `~/android`; `fdroid` on PATH; the live URL from `repo_url`. Exit codes: 0 ok,
-1 the APK was refused, 3 setup error. `--source play` needs `pip install 'fdroidkit[play]'`.
+1 the APK was refused, 3 setup error. `--source play` needs the `play` extra:
+`pip install "fdroidkit[play] @ git+https://github.com/oxisoft/fdroid-kit@v0.1.10"`.
 
 ### refresh
 
@@ -182,7 +183,7 @@ page's add-repo link to compare it with qr.svg. Exit 1 on any mismatch: run it b
 
 Branding is optional, in `<repo>/fdroidkit.json` under `site` (title, description, site_url,
 accent, org_name, org_url, footer_links, per-app badges, a custom `template`): see
-[examples/fdroidkit.json](examples/fdroidkit.json). The QR needs `pip install 'fdroidkit[site]'`
+[examples/fdroidkit.json](examples/fdroidkit.json). The QR needs the `site` extra, as in the Quickstart install
 (qrcode; Pillow also downscales the icons).
 
 **Badges.** `site.badges` maps an applicationId to a display `category` (falls back to the

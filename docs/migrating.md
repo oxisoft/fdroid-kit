@@ -125,8 +125,8 @@ fdroidkit --repo /srv/fdroid publish com.example.app 43 1.5.0 --source file --ap
     --after-update "fdroidkit site" --rsync-site web:/var/www/fdroid/
 ```
 
-`--source play` fetches the universal APK from Play itself (`pip install 'fdroidkit[play]'`,
-a service account in `$PLAY_SA_FILE`); `--source github-release` takes the release asset.
+`--source play` fetches the universal APK from Play itself (the `play` extra:
+`pip install "fdroidkit[play] @ git+https://github.com/oxisoft/fdroid-kit@v0.1.10"`, a service account in `$PLAY_SA_FILE`); `--source github-release` takes the release asset.
 Then move the same command into CI with the [Gitea / Forgejo action](../README.md#in-ci), or to
 GitHub Pages with [docs/github-pages.md](github-pages.md) (there the key lives in the
 `FDROID_KEYSTORE_B64` and `FDROID_KEYSTORE_PASS` secrets; `base64 -w0` of the `.p12` you moved in
