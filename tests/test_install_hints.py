@@ -31,7 +31,7 @@ def test_pattern_catches_bare_and_allows_git():
     assert bare_hints("run pip install 'fdroidkit[play]' first")
     assert bare_hints("pip install fdroidkit")
     assert bare_hints("python -m pip install --quiet \"fdroidkit[site]\"")
-    assert not bare_hints('pip install "fdroidkit[site] @ git+https://github.com/oxisoft/fdroid-kit@v0.1.10"')
+    assert not bare_hints('pip install "fdroidkit[site] @ git+https://github.com/oxisoft/fdroid-kit@v0.1.11"')
     assert not bare_hints("pip install -e '.[dev]'")
     assert not bare_hints("pip install fdroidserver")
 

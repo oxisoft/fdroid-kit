@@ -17,7 +17,7 @@ Back up the working tree and the keystore it names (`keystore:` in `config.yml`,
 in the tree by default) somewhere outside both. Write down the fingerprint users know:
 
 ```
-pip install "fdroidkit[site] @ git+https://github.com/oxisoft/fdroid-kit@v0.1.10"
+pip install "fdroidkit[site] @ git+https://github.com/oxisoft/fdroid-kit@v0.1.11"
 fdroidkit doctor --url https://fdroid.example.com/fdroid/repo
 ```
 
@@ -126,7 +126,7 @@ fdroidkit --repo /srv/fdroid publish com.example.app 43 1.5.0 --source file --ap
 ```
 
 `--source play` fetches the universal APK from Play itself (the `play` extra:
-`pip install "fdroidkit[play] @ git+https://github.com/oxisoft/fdroid-kit@v0.1.10"`, a service account in `$PLAY_SA_FILE`); `--source github-release` takes the release asset.
+`pip install "fdroidkit[play] @ git+https://github.com/oxisoft/fdroid-kit@v0.1.11"`, a service account in `$PLAY_SA_FILE`); `--source github-release` takes the release asset.
 Then move the same command into CI with the [Gitea / Forgejo action](../README.md#in-ci), or to
 GitHub Pages with [docs/github-pages.md](github-pages.md) (there the key lives in the
 `FDROID_KEYSTORE_B64` and `FDROID_KEYSTORE_PASS` secrets; `base64 -w0` of the `.p12` you moved in

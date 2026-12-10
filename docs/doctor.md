@@ -28,7 +28,7 @@ compares the live repo with your working tree.
 - **landing / add-repo link**: the link (`https://...?fingerprint=` or `fdroidrepos://`) points at
   this repo URL with the repo key.
 - **landing / qr.svg**: when the page shows it, it encodes exactly that link (needs the `site`
-  extra, `pip install "fdroidkit[site] @ git+https://github.com/oxisoft/fdroid-kit@v0.1.10"`, else skipped).
+  extra, `pip install "fdroidkit[site] @ git+https://github.com/oxisoft/fdroid-kit@v0.1.11"`, else skipped).
 - **signer**: with `--repo`, every signer of every served version is pinned under
   `AllowedAPKSigningKeys` in `metadata/<app>.yml` (a rotated Play key needs both pins). Without
   `--repo`, a signer change between versions is a warning. Signers come from the signed index.
