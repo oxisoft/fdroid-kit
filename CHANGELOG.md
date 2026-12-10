@@ -2,8 +2,8 @@
 
 ## Unreleased
 
-- **Install hints that work.** fdroidkit is not on PyPI, yet some error messages and docs said
-  `pip install 'fdroidkit[play]'` or `'fdroidkit[site]'`, which fails ("No matching distribution")
+- **Install hints that work.** fdroidkit is not on PyPI, yet some error messages and docs told you to
+  install the `play` or `site` extra by package name alone, which fails ("No matching distribution")
   and would install a stranger's package if anyone took the name. Docs now give the git URL with
   the extra (`pip install "fdroidkit[play] @ git+https://github.com/oxisoft/fdroid-kit@v0.1.10"`),
   runtime messages name the missing extra and point to README Install, and a test fails on any
