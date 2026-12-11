@@ -10,6 +10,10 @@ same Google-signed APK.
 > Status: **v0.1.11**. Eight commands (with `doctor`, `refresh`, `restore`), two publish actions and a doctor action, tested on real Play-signed
 > and self-signed (GitHub Release) APKs. See the [CHANGELOG](CHANGELOG.md).
 
+**Live examples:** [fdroid.oxisoft.io](https://fdroid.oxisoft.io) (self-hosted, Play-signed apps,
+Gitea Actions) and [oxisoft.github.io/fdroid-kit-example](https://oxisoft.github.io/fdroid-kit-example/)
+(GitHub Pages, no server, [source](https://github.com/oxisoft/fdroid-kit-example)).
+
 ## Quickstart
 
 On your own server (Gitea / Forgejo runner, nginx serving the repo). Needs Python 3.10+, a JDK
@@ -59,6 +63,20 @@ is built around the Play-signed universal APK and the traps that come with it:
 - **Gitea / Forgejo Actions** as well as GitHub Actions.
 
 It wraps [fdroidserver](https://gitlab.com/fdroid/fdroidserver), it does not replace it.
+
+### Why not repomaker or a GitHub F-Droid template?
+
+- **[repomaker](https://gitlab.com/fdroid/repomaker)** is a Django web UI for hand-curated repos:
+  a server to run and click through, no CI path, no Play intake. fdroidkit is a CLI plus actions
+  that run inside your existing release job.
+- **GitHub Actions templates** (the "auto-updating F-Droid repo" kind) pull APKs you signed
+  yourself from GitHub Releases. That works until the same app is on Play with Play App Signing:
+  then your users hold two incompatible signatures. fdroidkit publishes the Play-signed universal
+  APK instead, and still supports self-signed GitHub Release APKs with pinned signers.
+- **Checks nobody else runs**: signer pins (rotated keys included), the `com.pairip` licence wall
+  in the dex files, monotonic versionCode, and a read-back of the live index after deploy.
+- **`doctor`** audits a live repo (certificate, pins, fingerprints on the page, storage budget) and
+  runs as a scheduled action, so a broken repo shows up before a user reports it.
 
 ## Commands (v0.1)
 
@@ -333,7 +351,9 @@ Full examples in [examples/](examples/).
 ## In production
 
 Extracted from [fdroid.oxisoft.io](https://fdroid.oxisoft.io), the F-Droid repo of
-[OxiSoft](https://oxisoft.io)'s apps, which will run on this kit.
+[OxiSoft](https://oxisoft.io)'s apps, which runs on this kit (Play-signed APKs published from
+each app's release job on a Gitea runner). The GitHub Pages variant runs in
+[oxisoft/fdroid-kit-example](https://github.com/oxisoft/fdroid-kit-example).
 
 ## Development
 
