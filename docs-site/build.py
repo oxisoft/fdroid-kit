@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 HERE = Path(__file__).resolve().parent
 BASE_URL = "https://oxisoft.github.io/fdroid-kit/"
 BASE_PATH = "/fdroid-kit/"
+GSC_FILE = "googled02e40a1bd3b1d9f.html"
 GITHUB = "https://github.com/oxisoft/fdroid-kit"
 
 # source file, page slug ("" = home), <title>, meta description, nav label
@@ -185,6 +186,8 @@ def build(out: Path) -> dict[str, str]:
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE_URL}sitemap.xml\n",
                                     encoding="utf-8")
     (out / ".nojekyll").write_text("", encoding="utf-8")
+    # Google Search Console ownership file (URL-prefix property, oximancer@oxisoft.io).
+    (out / GSC_FILE).write_text(f"google-site-verification: {GSC_FILE}", encoding="utf-8")
     return pages
 
 
