@@ -14,6 +14,9 @@ same Google-signed APK.
 Gitea Actions) and [oxisoft.github.io/fdroid-kit-example](https://oxisoft.github.io/fdroid-kit-example/)
 (GitHub Pages, no server, [source](https://github.com/oxisoft/fdroid-kit-example)).
 
+**Docs:** [oxisoft.github.io/fdroid-kit](https://oxisoft.github.io/fdroid-kit/) (this README and the
+guides below as a website).
+
 ## Quickstart
 
 On your own server (Gitea / Forgejo runner, nginx serving the repo). Needs Python 3.10+, a JDK
@@ -325,6 +328,8 @@ format change breaks the canary, not your release.
 Full examples in [examples/](examples/).
 
 ## Docs
+
+Also online at [oxisoft.github.io/fdroid-kit](https://oxisoft.github.io/fdroid-kit/).
 
 - [Signing model](docs/signing-model.md): the app key is never in the kit, the index key is the only secret.
 - [Play automatic protection](docs/play-protection.md)

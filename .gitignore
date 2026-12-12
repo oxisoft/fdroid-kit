@@ -12,3 +12,6 @@ dist/
 *.keystore
 keystore*
 *.pass
+
+# Docs site build output (docs-site/build.py)
+_site/

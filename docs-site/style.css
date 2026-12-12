@@ -1,0 +1,46 @@
+:root {
+  --bg: #ffffff; --fg: #1d1f23; --muted: #5b616b; --line: #e3e5e8;
+  --link: #1a5fd0; --code: #f4f5f7; --accent: #c2410c;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14161a; --fg: #e4e6ea; --muted: #9aa0aa; --line: #2a2e35;
+    --link: #6ea2ff; --code: #1e2127; --accent: #fb923c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+a { color: var(--link); }
+header {
+  padding: 0.9rem 1.5rem; border-bottom: 1px solid var(--line);
+  display: flex; gap: 0.5rem; align-items: baseline;
+}
+header .brand { font-weight: 700; font-size: 1.15rem; color: var(--fg); text-decoration: none; }
+header span { color: var(--muted); }
+.wrap { display: flex; max-width: 72rem; margin: 0 auto; }
+nav { flex: 0 0 14rem; padding: 1.5rem 1rem; border-right: 1px solid var(--line); }
+nav ul { list-style: none; margin: 0 0 1.5rem; padding: 0; }
+nav li { margin: 0.2rem 0; }
+nav a { text-decoration: none; }
+nav a[aria-current="page"] { color: var(--accent); font-weight: 600; }
+nav .out { font-size: 0.9rem; }
+main { flex: 1; min-width: 0; padding: 1.5rem 2rem 3rem; }
+h1, h2, h3 { line-height: 1.25; }
+h2 { margin-top: 2rem; padding-bottom: 0.3rem; border-bottom: 1px solid var(--line); }
+code { background: var(--code); padding: 0.1em 0.3em; border-radius: 4px; font-size: 0.92em; }
+pre { background: var(--code); padding: 0.9rem 1rem; border-radius: 6px; overflow-x: auto; }
+pre code { padding: 0; background: none; }
+blockquote { margin: 1rem 0; padding: 0.2rem 1rem; border-left: 4px solid var(--line); color: var(--muted); }
+table { border-collapse: collapse; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--line); padding: 0.35rem 0.6rem; text-align: left; }
+.edit { margin-top: 3rem; font-size: 0.9rem; color: var(--muted); }
+footer { border-top: 1px solid var(--line); padding: 1rem 1.5rem; color: var(--muted); font-size: 0.9rem; text-align: center; }
+@media (max-width: 760px) {
+  .wrap { display: block; }
+  nav { border-right: 0; border-bottom: 1px solid var(--line); padding: 1rem 1.5rem; }
+  nav ul { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; margin-bottom: 0.6rem; }
+  main { padding: 1rem 1.25rem 2rem; }
+}

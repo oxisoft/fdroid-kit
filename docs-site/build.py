@@ -1,0 +1,230 @@
+#!/usr/bin/env python3
+"""Build the fdroid-kit docs site (README + docs/*.md) for GitHub Pages.
+
+    python docs-site/build.py [--out _site]
+
+Needs only markdown-it-py (`pip install markdown-it-py`, CommonMark like GitHub). Writes one page per guide with its own
+title, meta description and canonical URL, plus sitemap.xml, robots.txt and 404.html, then
+checks every internal link and anchor. Exit 1 on a broken link.
+"""
+from __future__ import annotations
+
+import argparse
+import html
+import posixpath
+import re
+import shutil
+import sys
+from pathlib import Path
+
+from markdown_it import MarkdownIt
+
+ROOT = Path(__file__).resolve().parent.parent
+HERE = Path(__file__).resolve().parent
+BASE_URL = "https://oxisoft.github.io/fdroid-kit/"
+BASE_PATH = "/fdroid-kit/"
+GITHUB = "https://github.com/oxisoft/fdroid-kit"
+
+# source file, page slug ("" = home), <title>, meta description, nav label
+PAGES = [
+    ("README.md", "",
+     "fdroid-kit: self-hosted F-Droid repository for Play-signed APKs",
+     "Run your own F-Droid repository for Android apps that are also on Google Play. fdroidkit "
+     "publishes the Play-signed APK with fdroidserver, so users can install from F-Droid or "
+     "Obtainium and update from Play.",
+     "Overview"),
+    ("docs/github-pages.md", "github-pages",
+     "F-Droid repository on GitHub Pages, no server | fdroid-kit",
+     "Host a signed F-Droid repository on GitHub Pages: a workflow signs the index on a hosted "
+     "runner with the key from secrets, Pages serves it. Works with Obtainium and the F-Droid client.",
+     "GitHub Pages"),
+    ("docs/signing-model.md", "signing-model",
+     "Signing model of a Play-signed F-Droid repo: app key vs index key | fdroid-kit",
+     "An F-Droid repository with Play-signed APKs uses two keys: Google holds the app signing key, "
+     "you hold the index key. Where the index key lives, guards, and what losing it means.",
+     "Signing model"),
+    ("docs/play-protection.md", "play-protection",
+     "Play automatic protection (com.pairip) and F-Droid | fdroid-kit",
+     "Play automatic protection injects a com.pairip licence check that breaks Play-signed APKs "
+     "installed outside Google Play. How fdroidkit detects it before publishing to F-Droid.",
+     "Play protection"),
+    ("docs/setup-traps.md", "setup-traps",
+     "fdroidserver setup traps for a self-hosted F-Droid repo | fdroid-kit",
+     "Traps met while running a self-hosted F-Droid repository with fdroidserver: passphrases, "
+     "icons, nginx, index signing. What goes wrong and how fdroidkit handles each one.",
+     "Setup traps"),
+    ("docs/migrating.md", "migrating",
+     "Migrate a hand-run fdroidserver repo and keep the index key | fdroid-kit",
+     "Move an existing fdroidserver repository to fdroidkit without changing the index key: take "
+     "secrets out of config.yml, pin signers, refresh, check nothing changed for users.",
+     "Migrating"),
+    ("docs/doctor.md", "doctor",
+     "fdroidkit doctor: audit a live F-Droid repository | fdroid-kit",
+     "fdroidkit doctor reads a live F-Droid repository and checks the signed index, APK signers, "
+     "fingerprint, landing page and storage budget. What each check means and how to fix a failure.",
+     "doctor"),
+]
+
+LINKS_OUT = [
+    ("GitHub", GITHUB),
+    ("Live repo: fdroid.oxisoft.io", "https://fdroid.oxisoft.io"),
+    ("GitHub Pages example", "https://oxisoft.github.io/fdroid-kit-example/"),
+]
+
+HREF = re.compile(r'(href|src)="([^"]*)"')
+ID = re.compile(r'\sid="([^"]+)"')
+
+
+def page_url(slug: str) -> str:
+    return BASE_PATH + (slug + "/" if slug else "")
+
+
+def rewrite(src: str, href: str, by_src: dict[str, str]) -> str:
+    """Map a link as written on GitHub to its place on the docs site."""
+    if re.match(r"^[a-z][a-z0-9+.-]*:|^//", href):
+        return href
+    path, _, frag = href.partition("#")
+    frag = "#" + frag if frag else ""
+    if not path:  # same-page anchor
+        return href
+    target = posixpath.normpath(posixpath.join(posixpath.dirname(src), path))
+    if target in by_src:
+        return page_url(by_src[target]) + frag
+    kind = "tree" if (ROOT / target).is_dir() else "blob"
+    return f"{GITHUB}/{kind}/main/{target}{frag}"
+
+
+def slugify(text: str) -> str:
+    """GitHub's heading anchor: lower case, drop punctuation, spaces to hyphens."""
+    return re.sub(r"[^\w\- ]", "", text.strip().lower()).replace(" ", "-")
+
+
+def render(src: str, by_src: dict[str, str]) -> str:
+    text = (ROOT / src).read_text(encoding="utf-8")
+    md = MarkdownIt("commonmark").enable(["table", "strikethrough"])
+    tokens = md.parse(text)
+    seen: dict[str, int] = {}
+    for i, tok in enumerate(tokens):
+        if tok.type == "heading_open":
+            inline = tokens[i + 1]
+            plain = "".join(c.content for c in (inline.children or [])
+                            if c.type in ("text", "code_inline"))
+            slug = slugify(plain)
+            n = seen.get(slug, 0)
+            seen[slug] = n + 1
+            tok.attrSet("id", slug if n == 0 else f"{slug}-{n}")
+    body = md.renderer.render(tokens, md.options, {})
+    return HREF.sub(lambda m: f'{m.group(1)}="{html.escape(rewrite(src, html.unescape(m.group(2)), by_src), quote=True)}"', body)
+
+
+def shell(title: str, desc: str, canonical: str, body: str, current: str, src: str | None) -> str:
+    cur = ' aria-current="page"'
+    nav = "\n".join(
+        f'<li><a href="{page_url(slug)}"{cur if slug == current else ""}>{html.escape(label)}</a></li>'
+        for _, slug, _, _, label in PAGES)
+    out = "\n".join(f'<li><a href="{u}">{html.escape(t)}</a></li>' for t, u in LINKS_OUT)
+    edit = (f'<p class="edit"><a href="{GITHUB}/blob/main/{src}">Source of this page on GitHub</a></p>'
+            if src else "")
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{html.escape(title)}</title>
+<meta name="description" content="{html.escape(desc, quote=True)}">
+<link rel="canonical" href="{canonical}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{html.escape(title, quote=True)}">
+<meta property="og:description" content="{html.escape(desc, quote=True)}">
+<meta property="og:url" content="{canonical}">
+<link rel="stylesheet" href="{BASE_PATH}style.css">
+</head>
+<body>
+<header><a class="brand" href="{BASE_PATH}">fdroid-kit</a> <span>docs</span></header>
+<div class="wrap">
+<nav aria-label="Guides"><ul>
+{nav}
+</ul><ul class="out">
+{out}
+</ul></nav>
+<main>
+{body}
+{edit}
+</main>
+</div>
+<footer>fdroid-kit, MIT licence. <a href="{GITHUB}">github.com/oxisoft/fdroid-kit</a></footer>
+</body>
+</html>
+"""
+
+
+def build(out: Path) -> dict[str, str]:
+    by_src = {src: slug for src, slug, *_ in PAGES}
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    pages: dict[str, str] = {}
+    for src, slug, title, desc, _ in PAGES:
+        canonical = BASE_URL + (slug + "/" if slug else "")
+        doc = shell(title, desc, canonical, render(src, by_src), slug, src)
+        dest = out / slug / "index.html" if slug else out / "index.html"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(doc, encoding="utf-8")
+        pages[page_url(slug)] = doc
+    (out / "404.html").write_text(shell(
+        "Page not found | fdroid-kit", "This page does not exist.", BASE_URL,
+        f'<h1>Page not found</h1><p><a href="{BASE_PATH}">Back to the fdroid-kit docs</a></p>',
+        "-", None), encoding="utf-8")
+    shutil.copy(HERE / "style.css", out / "style.css")
+    urls = "\n".join(f"  <url><loc>{BASE_URL}{slug + '/' if slug else ''}</loc></url>"
+                     for _, slug, *_ in PAGES)
+    (out / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"{urls}\n</urlset>\n", encoding="utf-8")
+    (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE_URL}sitemap.xml\n",
+                                    encoding="utf-8")
+    (out / ".nojekyll").write_text("", encoding="utf-8")
+    return pages
+
+
+def check(pages: dict[str, str]) -> list[str]:
+    ids = {url: set(ID.findall(doc)) for url, doc in pages.items()}
+    errors = []
+    for url, doc in pages.items():
+        for _, href in HREF.findall(doc):
+            href = html.unescape(href)
+            if href.startswith(BASE_PATH):
+                path, _, frag = href.partition("#")
+                if path.endswith((".css", ".xml", ".txt")):
+                    continue
+                if path not in pages:
+                    errors.append(f"{url}: broken link {href}")
+                elif frag and frag not in ids[path]:
+                    errors.append(f"{url}: missing anchor {href}")
+            elif href.startswith("#"):
+                if len(href) > 1 and href[1:] not in ids[url]:
+                    errors.append(f"{url}: missing anchor {href}")
+            elif href.startswith(GITHUB + "/") and "/main/" in href:
+                target = href.split("/main/", 1)[1].split("#")[0]
+                if not (ROOT / target).exists():
+                    errors.append(f"{url}: link to missing repo file {target}")
+            elif not re.match(r"^(https?|mailto):", href):
+                errors.append(f"{url}: unexpected relative link {href}")
+    return errors
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Build the fdroid-kit docs site.")
+    ap.add_argument("--out", default=str(ROOT / "_site"))
+    args = ap.parse_args()
+    pages = build(Path(args.out))
+    errors = check(pages)
+    for e in errors:
+        print(e, file=sys.stderr)
+    print(f"built {len(pages)} pages in {args.out}, {len(errors)} link error(s)")
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
