@@ -64,6 +64,12 @@ PAGES = [
      "fdroidkit doctor reads a live F-Droid repository and checks the signed index, APK signers, "
      "fingerprint, landing page and storage budget. What each check means and how to fix a failure.",
      "doctor"),
+    ("docs/developer-verification.md", "developer-verification",
+     "Android developer verification 2027: keep an own F-Droid repo working | fdroid-kit",
+     "Google's Android developer verification (2026 in four countries, global in 2027): what it "
+     "requires, what still installs, and how an own F-Droid repo with Play-signed or self-signed "
+     "APKs stays installable.",
+     "Developer verification"),
 ]
 
 LINKS_OUT = [

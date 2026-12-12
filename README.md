@@ -337,6 +337,7 @@ Also online at [oxisoft.github.io/fdroid-kit](https://oxisoft.github.io/fdroid-k
 - [GitHub Pages](docs/github-pages.md): repo on a hosted runner + Pages, key from secrets.
 - [doctor](docs/doctor.md): what each live check reads and how to fix a failure.
 - [Migrating](docs/migrating.md): move a hand-run fdroidserver repo to the kit and keep its index key.
+- [Developer verification](docs/developer-verification.md): Google's 2027 developer verification and how an own F-Droid repo stays installable.
 
 ## Roadmap
 
@@ -348,8 +349,8 @@ Also online at [oxisoft.github.io/fdroid-kit](https://oxisoft.github.io/fdroid-k
 - v0.1.5: `refresh` (metadata-only changes reach the live index), `restore`, `source: none` in both actions.
 - v0.1.6: reusable doctor action (GitHub + Gitea) for a scheduled audit, weekly canary against the newest upstream tools, community files and a migration guide.
 - v0.1.7: `doctor --budget` (storage against the GitHub Pages 1 GB limit or any size, `archive_older` projection), `budget` input on both doctor actions.
-- v0.1.9: `$appdata` (per-app JSON for a custom template) and `data-app` on every row.
 - v0.1.8: per-app `title_badge` (status badge after the name, validated colour, contrast text, CSP-safe classes), `site.badges` from a JSON file.
+- v0.1.9: `$appdata` (per-app JSON for a custom template) and `data-app` on every row.
 - v0.1.10: `site.base_css: false` (site.css carries only the title badge rules, for a custom template with its own theme).
 - v0.1.11: install hints that work (the git URL with the extra; fdroidkit is not on PyPI), plus a guard test against bare PyPI hints.
 
