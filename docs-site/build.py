@@ -39,6 +39,11 @@ PAGES = [
      "Host a signed F-Droid repository on GitHub Pages: a workflow signs the index on a hosted "
      "runner with the key from secrets, Pages serves it. Works with Obtainium and the F-Droid client.",
      "GitHub Pages"),
+    ("docs/static-hosts.md", "static-hosts",
+     "F-Droid repository on Codeberg Pages, Cloudflare, Netlify or S3 | fdroid-kit",
+     "Host a signed F-Droid repository on Codeberg Pages, Cloudflare Pages, Netlify or an S3/R2 "
+     "bucket: build the tree with fdroidkit, upload it, check it with doctor. Limits per host.",
+     "Other static hosts"),
     ("docs/signing-model.md", "signing-model",
      "Signing model of a Play-signed F-Droid repo: app key vs index key | fdroid-kit",
      "An F-Droid repository with Play-signed APKs uses two keys: Google holds the app signing key, "

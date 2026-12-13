@@ -52,6 +52,8 @@ repo, run `init` once locally, put the key into the `FDROID_KEYSTORE_B64` and `F
 secrets, commit `config.yml` and `metadata/`, enable Pages (source: GitHub Actions) and run the
 workflow. Step by step: [docs/github-pages.md](docs/github-pages.md); working demo:
 [oxisoft/fdroid-kit-example](https://github.com/oxisoft/fdroid-kit-example).
+Codeberg Pages, Cloudflare Pages, Netlify or an S3/R2 bucket work the same way with a different
+upload step: [docs/static-hosts.md](docs/static-hosts.md).
 
 ## Why another F-Droid tool
 
@@ -295,6 +297,8 @@ The index key exists only under `$RUNNER_TEMP` (umask 077) for the job and is sh
 `actions/deploy-pages`. Both actions take `source: none` to refresh the index after a
 metadata edit without a new APK (`package` may stay empty). Setup and limits: [docs/github-pages.md](docs/github-pages.md); a live
 demo: [oxisoft/fdroid-kit-example](https://github.com/oxisoft/fdroid-kit-example).
+Codeberg Pages, Cloudflare Pages, Netlify or an S3/R2 bucket instead: the action leaves the finished
+tree in `$FDROIDKIT_PAGES`, upload it from the next step ([docs/static-hosts.md](docs/static-hosts.md)).
 
 ### Scheduled health check of your own repo
 
@@ -335,6 +339,7 @@ Also online at [oxisoft.github.io/fdroid-kit](https://oxisoft.github.io/fdroid-k
 - [Play automatic protection](docs/play-protection.md)
 - [Setup traps](docs/setup-traps.md)
 - [GitHub Pages](docs/github-pages.md): repo on a hosted runner + Pages, key from secrets.
+- [Other static hosts](docs/static-hosts.md): Codeberg Pages, Cloudflare Pages, Netlify, S3/R2 buckets, with each host's limits.
 - [doctor](docs/doctor.md): what each live check reads and how to fix a failure.
 - [Migrating](docs/migrating.md): move a hand-run fdroidserver repo to the kit and keep its index key.
 - [Developer verification](docs/developer-verification.md): Google's 2027 developer verification and how an own F-Droid repo stays installable.
