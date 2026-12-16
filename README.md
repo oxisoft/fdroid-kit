@@ -91,6 +91,7 @@ fdroidkit add-app com.example.app --discover-signer app.apk
 fdroidkit publish com.example.app 42 1.4.0 --source play [--dry-run]
 fdroidkit publish com.example.app --source github-release --github-repo owner/name [--dry-run]
 fdroidkit refresh [--restore]   # re-index + deploy after a metadata edit, no new APK
+fdroidkit remove-app com.example.old [--dry-run]   # retire an app, read back that it is gone
 fdroidkit site          # landing page with fingerprint and add-repo QR, from the signed index
 fdroidkit verify        # every fingerprint on the page matches the index key
 fdroidkit doctor --url https://fdroid.example.com/fdroid/repo   # audit the live repo
@@ -185,6 +186,22 @@ silently drop that app from the index and the deploy would remove it for every u
 ```
 fdroidkit --repo /srv/fdroid refresh --after-update "fdroidkit site" --rsync-site host:/var/www/fdroid/
 fdroidkit --repo fdroid refresh --restore --no-deploy --no-readback   # Pages: ship repo/ as the artifact
+```
+
+### remove-app
+
+Retires an app (discontinued, moved to F-Droid main, renamed package): deletes its metadata and
+signer pins, its listings, its APKs in `repo/` (and `archive/` unless `--keep-archive`), the
+graphics `fdroid update` wrote, and its `fdroidkit.json` entries (`apps.<pkg>`, `site.badges`).
+Then it re-indexes and deploys like `refresh` and reads back that the live index and the
+landing page no longer list it. `--dry-run` lists every path first; an unknown package is
+refused, and so is a tree where another app lost its APK. Installed copies stay on phones but get
+no more updates, so ship a last release that points users on first:
+[Retiring an app](docs/retiring-apps.md).
+
+```
+fdroidkit --repo /srv/fdroid remove-app com.example.old --dry-run
+fdroidkit --repo /srv/fdroid remove-app com.example.old --after-update "fdroidkit site" --rsync-site host:/var/www/fdroid/
 ```
 
 ### site and verify
@@ -343,6 +360,7 @@ Also online at [oxisoft.github.io/fdroid-kit](https://oxisoft.github.io/fdroid-k
 - [Other static hosts](docs/static-hosts.md): Codeberg Pages, Cloudflare Pages, Netlify, S3/R2 buckets, with each host's limits.
 - [doctor](docs/doctor.md): what each live check reads and how to fix a failure.
 - [Migrating](docs/migrating.md): move a hand-run fdroidserver repo to the kit and keep its index key.
+- [Retiring an app](docs/retiring-apps.md): take an app out of the repo with `remove-app`, and what its users see.
 - [Developer verification](docs/developer-verification.md): Google's 2027 developer verification and how an own F-Droid repo stays installable.
 
 ## Roadmap
@@ -360,6 +378,7 @@ Also online at [oxisoft.github.io/fdroid-kit](https://oxisoft.github.io/fdroid-k
 - v0.1.10: `site.base_css: false` (site.css carries only the title badge rules, for a custom template with its own theme).
 - v0.1.11: install hints that work (the git URL with the extra; fdroidkit is not on PyPI), plus a guard test against bare PyPI hints.
 - v0.1.12: keys stay out of git (`publish`/`refresh` refuse an index key or passphrase in the work tree), `secrets-scan` over the whole history, and a guide for Codeberg Pages, Cloudflare Pages, Netlify and S3/R2.
+- Next release: `remove-app` (retire an app: metadata, pins, APKs, config entries, re-index, deploy, read back that it is gone) and the "Retiring an app" guide.
 
 ## In production
 

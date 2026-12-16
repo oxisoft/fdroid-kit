@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- **`fdroidkit remove-app <pkg>`** retires an app: it deletes the app's metadata (and with it the
+  signer pins), listings, APKs and signature files in `repo/` (and `archive/` unless
+  `--keep-archive`), the graphics `fdroid update` wrote, and its `fdroidkit.json` entries, then
+  re-indexes and deploys like `refresh` and reads back that the live index and the landing page
+  no longer list it. `--dry-run` lists every path; an unknown package is refused, and so is a
+  tree where another app lost its APK (the re-index would drop it too).
+- **Retiring an app guide.** [docs/retiring-apps.md](docs/retiring-apps.md): what installed users
+  see, the last release that points them on, renamed packages, and a manual CI workflow.
+
 ## 0.1.12 (2026-12-16)
 
 - **Keys stay out of git.** `publish` and `refresh` now refuse to start when the index keystore

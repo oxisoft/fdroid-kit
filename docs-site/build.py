@@ -64,6 +64,11 @@ PAGES = [
      "Move an existing fdroidserver repository to fdroidkit without changing the index key: take "
      "secrets out of config.yml, pin signers, refresh, check nothing changed for users.",
      "Migrating"),
+    ("docs/retiring-apps.md", "retiring-apps",
+     "Remove an app from your F-Droid repository cleanly | fdroid-kit",
+     "Retire an app from a self-hosted F-Droid repo: what installed users see, the last release "
+     "that points them on, and fdroidkit remove-app, which re-indexes, deploys and checks it is gone.",
+     "Retiring an app"),
     ("docs/doctor.md", "doctor",
      "fdroidkit doctor: audit a live F-Droid repository | fdroid-kit",
      "fdroidkit doctor reads a live F-Droid repository and checks the signed index, APK signers, "

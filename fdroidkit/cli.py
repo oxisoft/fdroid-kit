@@ -105,6 +105,25 @@ def build_parser() -> argparse.ArgumentParser:
                    help="UNSAFE: accept an index key or passphrase file that is inside a git work tree but "
                         "ignored (tracked or unignored ones are always refused)")
 
+    s = sub.add_parser("remove-app", help="retire an app: delete its metadata, APKs and config, re-index, "
+                       "deploy, read back that it is gone")
+    s.add_argument("package", help="application id to remove")
+    s.add_argument("--keep-archive", action="store_true",
+                   help="leave the app's old APKs in archive/ (they are no longer listed)")
+    s.add_argument("--dry-run", action="store_true", help="list every file and config entry it would remove, "
+                   "change nothing")
+    s.add_argument("--fdroid", help="fdroid binary (default: fdroid on PATH, then ~/.local/bin/fdroid)")
+    s.add_argument("--live-url", help="public repo URL for the read-back (default: repo_url in config.yml)")
+    s.add_argument("--after-update", action="append", default=[], metavar="CMD",
+                   help="shell command run in the repo after `fdroid update`, e.g. \"fdroidkit site\" (repeatable)")
+    s.add_argument("--rsync-site", metavar="DEST", help="rsync <repo>/site/ to DEST after deploy (landing page)")
+    s.add_argument("--no-readback", action="store_true", help="skip the live read-back")
+    s.add_argument("--no-deploy", action="store_true",
+                   help="skip `fdroid deploy` (static hosts that take an artifact, e.g. GitHub Pages)")
+    s.add_argument("--allow-key-in-tree", action="store_true",
+                   help="UNSAFE: accept an index key or passphrase file that is inside a git work tree but "
+                        "ignored (tracked or unignored ones are always refused)")
+
     s = sub.add_parser("restore", help="download the APKs the live index lists into repo/")
     s.add_argument("--live-url", help="public repo URL (default: repo_url in config.yml)")
 
@@ -149,6 +168,8 @@ def main(argv: list[str] | None = None) -> int:
         return _publish(args)
     if args.command == "refresh":
         return _refresh(args)
+    if args.command == "remove-app":
+        return _remove_app(args)
     if args.command == "restore":
         return _restore(args)
     if args.command == "site":
@@ -260,6 +281,28 @@ def _refresh(args) -> int:
         return 1
     except (PublishError, RuntimeError, OSError) as e:
         print(f"fdroidkit refresh: {e}", file=sys.stderr)
+        return 3
+
+
+def _remove_app(args) -> int:
+    from pathlib import Path
+
+    from .keyguard import SecretsError
+    from .publish import PublishError
+    from .remove_app import RemoveOptions, remove_app
+
+    o = RemoveOptions(
+        repo=Path(args.repo), package=args.package, keep_archive=args.keep_archive, dry_run=args.dry_run,
+        fdroid=args.fdroid, live_url=args.live_url, after_update=args.after_update, rsync_site=args.rsync_site,
+        readback=not args.no_readback, deploy=not args.no_deploy, allow_key_in_tree=args.allow_key_in_tree,
+    )
+    try:
+        return remove_app(o)
+    except SecretsError as e:
+        print(f"fdroidkit remove-app: {e}", file=sys.stderr)
+        return 1
+    except (PublishError, RuntimeError, OSError) as e:
+        print(f"fdroidkit remove-app: {e}", file=sys.stderr)
         return 3
 
 
