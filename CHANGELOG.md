@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.12 (2026-12-16)
 
 - **Keys stay out of git.** `publish` and `refresh` now refuse to start when the index keystore
   from `config.yml`, or any key or passphrase file in the repo, sits inside a git work tree, and
@@ -9,6 +9,8 @@
 - **`fdroidkit secrets-scan`** checks every commit on every branch and tag for keystores (by name
   and by content, so a renamed key is found), passphrase files and `config.yml` versions with a
   literal passphrase, and exits 1 with the commits. Run it before your first push.
+- **Static hosts guide.** [docs/static-hosts.md](docs/static-hosts.md) covers Codeberg Pages,
+  Cloudflare Pages (25 MiB per file), Netlify and S3/R2 for the published repo.
 
 ## 0.1.11 (2026-12-10)
 
