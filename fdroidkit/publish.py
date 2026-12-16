@@ -29,7 +29,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
-from . import checks
+from . import checks, keyguard
 from .checks import CheckFailed
 
 
@@ -59,6 +59,7 @@ class Options:
     github_repo: str | None = None
     asset: str | None = None
     tag: str | None = None
+    allow_key_in_tree: bool = False
 
 
 def log(msg: str) -> None:
@@ -249,6 +250,7 @@ def publish(opts: Options, runner: Callable = run, sleep: Callable = time.sleep)
     # publicly and rsync carries modes: a 0600 entry.jar is a 403 for every client.
     os.umask(0o022)
     repo = opts.repo.resolve()
+    keyguard.guard(repo, opts.allow_key_in_tree)
     meta_file = metadata_path(repo, opts.package)
     if not meta_file.exists():
         raise PublishError(f"no metadata {meta_file} (run `fdroidkit add-app {opts.package}` first)")

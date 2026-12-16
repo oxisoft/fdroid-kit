@@ -28,6 +28,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
+from . import keyguard
 from .publish import PublishError, find_fdroid, log, missing_env, read_config, run
 
 
@@ -44,6 +45,7 @@ class RefreshOptions:
     dry_run: bool = False
     readback_attempts: int = 6
     readback_delay: float = 5.0
+    allow_key_in_tree: bool = False
 
 
 def _live(repo: Path, explicit: str | None) -> str:
@@ -152,6 +154,7 @@ def readback(opts: RefreshOptions, live_url: str, want_ts: int | None,
 def refresh(opts: RefreshOptions, runner: Callable = run, sleep: Callable = time.sleep) -> int:
     os.umask(0o022)  # served publicly, see publish()
     repo = opts.repo.resolve()
+    keyguard.guard(repo, opts.allow_key_in_tree)
     if not (repo / "metadata").is_dir():
         raise PublishError(f"no metadata/ in {repo} (is --repo the F-Droid working tree?)")
     live_url = _live(repo, opts.live_url)

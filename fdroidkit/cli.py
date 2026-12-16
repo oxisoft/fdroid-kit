@@ -84,6 +84,9 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--no-readback", action="store_true", help="skip the live index read-back")
     s.add_argument("--no-deploy", action="store_true",
                    help="skip `fdroid deploy` (static hosts that take an artifact, e.g. GitHub Pages)")
+    s.add_argument("--allow-key-in-tree", action="store_true",
+                   help="UNSAFE: accept an index key or passphrase file that is inside a git work tree but "
+                        "ignored (tracked or unignored ones are always refused)")
 
     s = sub.add_parser("refresh", help="re-index and redeploy without a new APK (metadata/translation edits)")
     s.add_argument("--restore", action="store_true",
@@ -98,6 +101,9 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--no-readback", action="store_true", help="skip the live index read-back")
     s.add_argument("--no-deploy", action="store_true",
                    help="skip `fdroid deploy` (static hosts that take an artifact, e.g. GitHub Pages)")
+    s.add_argument("--allow-key-in-tree", action="store_true",
+                   help="UNSAFE: accept an index key or passphrase file that is inside a git work tree but "
+                        "ignored (tracked or unignored ones are always refused)")
 
     s = sub.add_parser("restore", help="download the APKs the live index lists into repo/")
     s.add_argument("--live-url", help="public repo URL (default: repo_url in config.yml)")
@@ -123,6 +129,9 @@ def build_parser() -> argparse.ArgumentParser:
                    help="storage budget for the APKs of repo + archive: github-pages (1 GB site limit), a byte "
                         "count or e.g. 500M / 2G; warn at 80%%, fail at 100%% (default: report the total only)")
     s.add_argument("--json", action="store_true", help="machine-readable report on stdout")
+
+    sub.add_parser("secrets-scan", help="scan the git history of --repo for index keys and passphrases "
+                   "(run before the first push)")
     return p
 
 
@@ -148,6 +157,8 @@ def main(argv: list[str] | None = None) -> int:
         return _verify(args)
     if args.command == "doctor":
         return _doctor(args)
+    if args.command == "secrets-scan":
+        return _secrets_scan(args)
     print(f"fdroidkit {args.command}: not implemented yet (planned for {NOT_YET.get(args.command, 'later')}).",
           file=sys.stderr)
     return 2
@@ -204,6 +215,7 @@ def _publish(args) -> int:
     from pathlib import Path
 
     from .checks import CheckFailed
+    from .keyguard import SecretsError
     from .publish import Options, PublishError, publish
 
     opts = Options(
@@ -214,11 +226,15 @@ def _publish(args) -> int:
         live_url=args.live_url, after_update=args.after_update, rsync_site=args.rsync_site,
         readback=not args.no_readback, deploy=not args.no_deploy, play_sa_file=args.play_sa_file,
         github_repo=args.github_repo, asset=args.asset, tag=args.tag,
+        allow_key_in_tree=args.allow_key_in_tree,
     )
     try:
         return publish(opts)
     except CheckFailed as e:
         print(f"fdroidkit publish: refused: {e}", file=sys.stderr)
+        return 1
+    except SecretsError as e:
+        print(f"fdroidkit publish: {e}", file=sys.stderr)
         return 1
     except (PublishError, RuntimeError) as e:
         print(f"fdroidkit publish: {e}", file=sys.stderr)
@@ -228,16 +244,20 @@ def _publish(args) -> int:
 def _refresh(args) -> int:
     from pathlib import Path
 
+    from .keyguard import SecretsError
     from .publish import PublishError
     from .refresh import RefreshOptions, refresh
 
     o = RefreshOptions(
         repo=Path(args.repo), fdroid=args.fdroid, live_url=args.live_url, after_update=args.after_update,
         rsync_site=args.rsync_site, readback=not args.no_readback, deploy=not args.no_deploy,
-        restore=args.restore, dry_run=args.dry_run,
+        restore=args.restore, dry_run=args.dry_run, allow_key_in_tree=args.allow_key_in_tree,
     )
     try:
         return refresh(o)
+    except SecretsError as e:
+        print(f"fdroidkit refresh: {e}", file=sys.stderr)
+        return 1
     except (PublishError, RuntimeError, OSError) as e:
         print(f"fdroidkit refresh: {e}", file=sys.stderr)
         return 3
@@ -326,6 +346,27 @@ def _doctor(args) -> int:
         return 3
     print(rep.to_json() if args.json else "\n".join(rep.lines()))
     return 0 if rep.ok else 1
+
+
+def _secrets_scan(args) -> int:
+    from pathlib import Path
+
+    from .keyguard import SecretsError, scan
+
+    try:
+        hits = scan(Path(args.repo))
+    except SecretsError as e:
+        print(f"fdroidkit secrets-scan: {e}", file=sys.stderr)
+        return 3
+    if not hits:
+        print("secrets-scan: no keystore or passphrase in any commit reachable from a ref")
+        return 0
+    print(f"secrets-scan: {len(hits)} key/passphrase blob(s) in git history:")
+    for h in hits:
+        print(f"  {h.path} ({h.why}) blob {h.blob[:12]}, commits: {' '.join(h.commits) or '?'}")
+    print("A pushed key is public: rotate it (new index key = users re-add the repo), then rewrite "
+          "history (git filter-repo) before any push. docs/signing-model.md, Guards.")
+    return 1
 
 
 if __name__ == "__main__":

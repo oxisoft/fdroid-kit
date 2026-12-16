@@ -19,3 +19,7 @@ Each of these cost real time on a production repo. fdroidkit handles them; this 
 - **Client intent filter**: serve the repo at `/fdroid/repo` so "add repo" links open the F-Droid
   client. See [examples/nginx-fdroid.conf](../examples/nginx-fdroid.conf).
 - **Cache**: `index*` and `entry*` must be `no-cache`, or clients see the new APK only hours later.
+- **A key that ever reached a commit stays in history.** `git rm` and a later `.gitignore` do not
+  remove it. `publish` and `refresh` refuse a key or passphrase file inside the git tree, and
+  `fdroidkit secrets-scan` checks the whole history; run it before the first push
+  ([signing-model.md](signing-model.md#guards)).

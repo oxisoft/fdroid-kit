@@ -94,6 +94,7 @@ fdroidkit refresh [--restore]   # re-index + deploy after a metadata edit, no ne
 fdroidkit site          # landing page with fingerprint and add-repo QR, from the signed index
 fdroidkit verify        # every fingerprint on the page matches the index key
 fdroidkit doctor --url https://fdroid.example.com/fdroid/repo   # audit the live repo
+fdroidkit secrets-scan  # no index key or passphrase anywhere in git history (before the first push)
 ```
 
 ### init

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **Keys stay out of git.** `publish` and `refresh` now refuse to start when the index keystore
+  from `config.yml`, or any key or passphrase file in the repo, sits inside a git work tree, and
+  when a committed `config.yml` holds a literal passphrase. They print the fix. `--allow-key-in-tree`
+  (unsafe) accepts only a key that is ignored by git; a tracked or unignored one is always refused.
+- **`fdroidkit secrets-scan`** checks every commit on every branch and tag for keystores (by name
+  and by content, so a renamed key is found), passphrase files and `config.yml` versions with a
+  literal passphrase, and exits 1 with the commits. Run it before your first push.
+
 ## 0.1.11 (2026-12-10)
 
 - **Install hints that work.** fdroidkit is not on PyPI, yet some error messages and docs told you to

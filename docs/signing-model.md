@@ -24,8 +24,22 @@ config holds no secret and can be committed.
 ## Guards
 
 - `init` creates the key outside the tree and writes a `.gitignore` for keystores and `*.pass`
-  files, so `git add .` cannot pick them up. (No command checks the tree for a key placed there
-  by hand: keep it outside, see [migrating.md](migrating.md) step 1.)
+  files, so `git add .` cannot pick them up.
+- `publish` and `refresh` refuse to start when the keystore named in `config.yml` (an
+  `{env: NAME}` path is resolved), or any `*.p12`, `*.pfx`, `*.jks`, `*.keystore`, `*.bks` or
+  `*.pass` file in the repo, sits inside a git work tree. Tracked or not ignored is always refused
+  (the fix is printed: move it out, `git rm --cached`). Ignored but inside the tree is refused
+  too, because one `git add -f` or a Pages artifact of the wrong folder leaks it;
+  `--allow-key-in-tree` accepts that case and is unsafe. A tracked `config.yml` with a literal
+  `keystorepass`/`keypass` (what `fdroid init` writes) is refused the same way. A repo that is
+  not in git at all passes: there is nothing to commit it to.
+- `fdroidkit --repo <dir> secrets-scan` reads every blob reachable from any branch or tag of the
+  git repo around `<dir>` and lists keystores (by file name and by PKCS12 / JKS / JCEKS content,
+  so a renamed key is found too), `*.pass` files and `config.yml` versions with a literal
+  passphrase, with the commits that added or removed them. Exit 1 when it finds one. Run it
+  before the first push: `git rm` does not take a key out of history. If one was pushed, treat
+  it as public: make a new index key (users re-add the repo) and rewrite history with
+  `git filter-repo` before pushing again.
 - Public files are written under umask 022 (see setup-traps.md, the entry.jar 403).
 
 ## Losing the index key
