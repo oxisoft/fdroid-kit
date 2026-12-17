@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.14 (2026-12-17)
 
 - **GitLab CI + GitLab Pages.** [examples/gitlab-pages.gitlab-ci.yml](examples/gitlab-pages.gitlab-ci.yml)
   publishes an APK or refreshes the index from Run pipeline (or a trigger), deploys the landing
