@@ -6,8 +6,15 @@ with Pages turned on. The pipeline is one file to copy:
 [`examples/gitlab-pages.gitlab-ci.yml`](../examples/gitlab-pages.gitlab-ci.yml).
 
 Status: the pipeline's publish script is tested in the kit's CI against a fixture repo
-(stand-in Android tools, no network). A live run on GitLab.com has not been done yet; if you
-run it, an issue with the result helps.
+(stand-in Android tools, no network), and the `pages` job (tools step + script) has been run
+in the real `debian:trixie-slim` image with fdroidserver 2.4.6 from trixie-backports, Debian's
+aapt2 and apksigner and a real 48 MB Play-signed APK: publish and refresh both pass, `public/`
+holds the landing page and the signed repo, and no key file is left behind. A live run on
+GitLab.com has not been done yet; if you run it, an issue with the result helps.
+
+The tools step prints a pip `ERROR: ... dependency conflicts` block about fdroidserver's
+requirements. It is harmless: it only concerns the venv's view of the system fdroidserver,
+and `fdroid` itself runs on Debian's Python packages.
 
 ## Set up (once)
 
