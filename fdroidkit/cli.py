@@ -145,7 +145,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--no-apk", action="store_true", help="skip the APK pairip scan (no APK bytes read)")
     s.add_argument("--all-versions", action="store_true", help="scan every served APK, not only the newest per app")
     s.add_argument("--budget", metavar="HOST|BYTES",
-                   help="storage budget for the APKs of repo + archive: github-pages (1 GB site limit), a byte "
+                   help="storage budget for the APKs of repo + archive: github-pages or gitlab-pages (1 GB site limit), a byte "
                         "count or e.g. 500M / 2G; warn at 80%%, fail at 100%% (default: report the total only)")
     s.add_argument("--json", action="store_true", help="machine-readable report on stdout")
 

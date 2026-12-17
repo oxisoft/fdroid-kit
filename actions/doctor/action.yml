@@ -36,7 +36,7 @@ inputs:
     description: "false = skip the pairip scan (no APK bytes read)"
     default: "true"
   budget:
-    description: "Storage budget for the APKs of repo + archive: github-pages (1 GB site limit), a byte count or e.g. 500M; warn at 80%, fail at 100% (default: total reported, no budget)"
+    description: "Storage budget for the APKs of repo + archive: github-pages or gitlab-pages (1 GB site limit), a byte count or e.g. 500M; warn at 80%, fail at 100% (default: total reported, no budget)"
     default: ""
   fail-on-warn:
     description: "true = a warning fails the step too (default: only failed checks do)"

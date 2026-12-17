@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **GitLab CI + GitLab Pages.** [examples/gitlab-pages.gitlab-ci.yml](examples/gitlab-pages.gitlab-ci.yml)
+  publishes an APK or refreshes the index from Run pipeline (or a trigger), deploys the landing
+  page and the repo to Pages, reads the live repo back, and runs `doctor` on a pipeline schedule.
+  The index key comes from masked, protected CI/CD variables and lives only in a temp dir outside
+  the checkout. It warns when `repo_url` is not the project's Pages URL (unique domains).
+  Guide: [docs/gitlab.md](docs/gitlab.md).
+- **`doctor --budget gitlab-pages`**: the 1 GB GitLab.com Pages site limit.
+
 ## 0.1.13 (2026-12-17)
 
 - **`fdroidkit remove-app <pkg>`** retires an app: it deletes the app's metadata (and with it the

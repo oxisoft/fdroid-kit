@@ -15,7 +15,7 @@ Every check reads what is actually served, never the working tree alone:
              supports ranges)
 - version    the live versionCode is not behind the local metadata or the local index
 - storage    bytes of every APK the signed indexes of repo/ and archive/ list, against a host
-             budget (`--budget github-pages` = the 1 GB Pages site limit, or a byte count):
+             budget (`--budget github-pages` or `gitlab-pages` = the 1 GB Pages site limit, or a byte count):
              warning from 80%, failure from 100%; sizes come from the indexes, no download
 
 Exit status: 0 nothing failed (warnings allowed), 1 at least one check failed, 3 the repo could
@@ -57,6 +57,10 @@ BUDGET_WARN = 0.8
 BUDGETS = {
     "github-pages": (1_000_000_000, "GitHub Pages: published sites may be no larger than 1 GB, "
                      "https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits"),
+    # GitLab.com: maximum Pages site size 1 GB (it follows the 1 GB maximum artifact size).
+    # Self-managed GitLab sets its own limit: give a byte count there.
+    "gitlab-pages": (1_000_000_000, "GitLab.com Pages: maximum site size 1 GB, "
+                     "https://docs.gitlab.com/user/gitlab_com/#gitlab-pages"),
 }
 _UNITS = {"": 1, "k": 10**3, "m": 10**6, "g": 10**9, "t": 10**12,
           "ki": 2**10, "mi": 2**20, "gi": 2**30, "ti": 2**40}
@@ -429,7 +433,7 @@ def _check_pairip(rep: Report, net: Net, apk_url: str, pkg_id: str, code: int) -
 # ---- storage budget -------------------------------------------------------------------
 
 def parse_budget(spec: str | None) -> tuple[int, str] | None:
-    """`github-pages` | `<bytes>` | `<n>[k|M|G|T][i][B]` (decimal, `i` = binary) -> (bytes, label)."""
+    """`github-pages` | `gitlab-pages` | `<bytes>` | `<n>[k|M|G|T][i][B]` (decimal, `i` = binary) -> (bytes, label)."""
     if spec is None or spec.strip().lower() in ("", "none"):
         return None
     s = spec.strip()
@@ -437,7 +441,7 @@ def parse_budget(spec: str | None) -> tuple[int, str] | None:
         return BUDGETS[s.lower()][0], s.lower()
     m = re.fullmatch(r"(\d+(?:\.\d+)?)\s*([kmgt]i?)?b?", s, re.I)
     if not m or float(m.group(1)) <= 0:
-        raise ValueError(f"budget {spec!r}: give github-pages, a byte count, or e.g. 500M / 2G")
+        raise ValueError(f"budget {spec!r}: give github-pages, gitlab-pages, a byte count, or e.g. 500M / 2G")
     return int(float(m.group(1)) * _UNITS[(m.group(2) or "").lower()]), s
 
 

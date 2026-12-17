@@ -57,6 +57,9 @@ compares the live repo with your working tree.
 - `github-pages`: 1,000,000,000 bytes. GitHub: "Published GitHub Pages sites may be no larger
   than 1 GB" ([GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)).
   1 GB is read as 10^9 bytes, the stricter reading.
+- `gitlab-pages`: 1,000,000,000 bytes, the GitLab.com maximum Pages site size (1 GB, set by the
+  maximum artifact size; [GitLab.com settings](https://docs.gitlab.com/user/gitlab_com/#gitlab-pages)).
+  A self-managed GitLab has its own limit: give it as a size.
 - a byte count (`750000000`), or `500M`, `2G`, `1.5GB` (decimal) and `1GiB` (binary).
 
 Under 80% is ok, from 80% a warning, from 100% a failure. Only APKs are counted: the index files,

@@ -39,6 +39,11 @@ PAGES = [
      "Host a signed F-Droid repository on GitHub Pages: a workflow signs the index on a hosted "
      "runner with the key from secrets, Pages serves it. Works with Obtainium and the F-Droid client.",
      "GitHub Pages"),
+    ("docs/gitlab.md", "gitlab",
+     "F-Droid repository on GitLab CI and GitLab Pages | fdroid-kit",
+     "Host a signed F-Droid repository on GitLab Pages: a pipeline signs the index with the key "
+     "from masked CI/CD variables, Pages serves it, a scheduled doctor checks it.",
+     "GitLab Pages"),
     ("docs/static-hosts.md", "static-hosts",
      "F-Droid repository on Codeberg Pages, Cloudflare, Netlify or S3 | fdroid-kit",
      "Host a signed F-Droid repository on Codeberg Pages, Cloudflare Pages, Netlify or an S3/R2 "

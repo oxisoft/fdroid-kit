@@ -65,7 +65,7 @@ is built around the Play-signed universal APK and the traps that come with it:
 - **Play automatic protection guard**: Play can inject a licence wall (`com.pairip`) that breaks
   every install not made by Play. A test launch proves nothing, so fdroidkit reads the dex files.
 - **Monotonic versionCode** and a **live read-back** of `index-v2.json` after every deploy.
-- **Gitea / Forgejo Actions** as well as GitHub Actions.
+- **Gitea / Forgejo Actions** as well as GitHub Actions and GitLab CI.
 
 It wraps [fdroidserver](https://gitlab.com/fdroid/fdroidserver), it does not replace it.
 
@@ -315,6 +315,9 @@ The index key exists only under `$RUNNER_TEMP` (umask 077) for the job and is sh
 `actions/deploy-pages`. Both actions take `source: none` to refresh the index after a
 metadata edit without a new APK (`package` may stay empty). Setup and limits: [docs/github-pages.md](docs/github-pages.md); a live
 demo: [oxisoft/fdroid-kit-example](https://github.com/oxisoft/fdroid-kit-example).
+GitLab CI + GitLab Pages: copy [`examples/gitlab-pages.gitlab-ci.yml`](examples/gitlab-pages.gitlab-ci.yml)
+to `.gitlab-ci.yml`; the key comes from masked CI/CD variables, the `pages` job publishes, a
+pipeline schedule runs doctor ([docs/gitlab.md](docs/gitlab.md)).
 Codeberg Pages, Cloudflare Pages, Netlify or an S3/R2 bucket instead: the action leaves the finished
 tree in `$FDROIDKIT_PAGES`, upload it from the next step ([docs/static-hosts.md](docs/static-hosts.md)).
 
@@ -357,6 +360,7 @@ Also online at [oxisoft.github.io/fdroid-kit](https://oxisoft.github.io/fdroid-k
 - [Play automatic protection](docs/play-protection.md)
 - [Setup traps](docs/setup-traps.md)
 - [GitHub Pages](docs/github-pages.md): repo on a hosted runner + Pages, key from secrets.
+- [GitLab Pages](docs/gitlab.md): the same on GitLab CI, key from masked CI/CD variables, scheduled doctor.
 - [Other static hosts](docs/static-hosts.md): Codeberg Pages, Cloudflare Pages, Netlify, S3/R2 buckets, with each host's limits.
 - [doctor](docs/doctor.md): what each live check reads and how to fix a failure.
 - [Migrating](docs/migrating.md): move a hand-run fdroidserver repo to the kit and keep its index key.
@@ -379,6 +383,7 @@ Also online at [oxisoft.github.io/fdroid-kit](https://oxisoft.github.io/fdroid-k
 - v0.1.11: install hints that work (the git URL with the extra; fdroidkit is not on PyPI), plus a guard test against bare PyPI hints.
 - v0.1.12: keys stay out of git (`publish`/`refresh` refuse an index key or passphrase in the work tree), `secrets-scan` over the whole history, and a guide for Codeberg Pages, Cloudflare Pages, Netlify and S3/R2.
 - v0.1.13: `remove-app` (retire an app: metadata, pins, APKs, config entries, re-index, deploy, read back that it is gone) and the "Retiring an app" guide.
+- next: GitLab CI + GitLab Pages pipeline (publish, refresh, live read-back, scheduled doctor), `doctor --budget gitlab-pages`.
 
 ## In production
 

@@ -1,0 +1,174 @@
+# F-Droid repo on GitLab Pages, published by fdroidkit. Copy to .gitlab-ci.yml.
+#
+# Layout of the project that holds this file (see docs/gitlab.md):
+#   fdroid/config.yml     keystore + passphrases read from env, repo_url = the Pages URL
+#   fdroid/metadata/      one <package>.yml per app, signer pinned by `fdroidkit add-app`
+#   fdroid/repo/icon.png  the repo icon (APKs are NOT committed: the job restores them
+#                         from the live site before every publish)
+#   fdroid/fdroidkit.json optional landing page brand
+#
+# CI/CD variables (Settings > CI/CD > Variables), all Protected + Masked:
+#   FDROID_KEYSTORE_B64   base64 of the PKCS12 index key (base64 -w0 my-index.p12)
+#   FDROID_KEYSTORE_PASS  its passphrase
+#   FDROID_PUSH_TOKEN     optional: project access token (role Developer+, scope
+#                         write_repository) to commit the bumped metadata back.
+#                         Without it the metadata is kept as a job artifact only.
+#
+# Run it: Build > Pipelines > Run pipeline on the default branch, fill in the variables.
+# FDROID_SOURCE=file publishes the APK at FDROID_APK_URL, none refreshes the index after a
+# metadata edit, doctor audits the live repo (also what a pipeline schedule runs).
+
+variables:
+  FDROID_SOURCE:
+    value: "file"
+    options: ["file", "none", "doctor"]
+    description: "file = publish the APK at FDROID_APK_URL; none = refresh the index after a metadata edit; doctor = audit the live repo"
+  FDROID_PACKAGE:
+    value: ""
+    description: "Application id (empty for none / doctor)"
+  FDROID_VERSION_CODE:
+    value: ""
+    description: "versionCode (file)"
+  FDROID_VERSION_NAME:
+    value: ""
+    description: "versionName (file)"
+  FDROID_APK_URL:
+    value: ""
+    description: "URL of the signed APK to publish (file)"
+  # Not shown in the form; change them here.
+  FDROIDKIT_INSTALL: "fdroidkit[play,site] @ git+https://github.com/oxisoft/fdroid-kit@v0.1.13"
+  FDROIDKIT_REPO: "fdroid"           # the F-Droid working tree in this project
+  FDROIDKIT_RESTORE: "true"          # download the APKs the live index lists first
+  FDROIDKIT_DOCTOR_BUDGET: "gitlab-pages"
+
+stages: [deploy, verify]
+
+default:
+  image: debian:trixie-slim
+
+# fdroidserver from trixie-backports (2.4.x), aapt2 + apksigner + JDK from Debian, fdroidkit
+# in a venv that sees the system fdroidserver.
+.fdroidkit-tools: &fdroidkit-tools
+  - echo "deb http://deb.debian.org/debian trixie-backports main" > /etc/apt/sources.list.d/backports.list
+  - apt-get update -qq
+  - DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends ca-certificates curl git python3-venv aapt apksigner default-jdk-headless >/dev/null
+  - DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends -t trixie-backports fdroidserver >/dev/null
+  - python3 -m venv --system-site-packages /opt/fdroidkit
+  - /opt/fdroidkit/bin/pip install --quiet --disable-pip-version-check "$FDROIDKIT_INSTALL"
+
+# The job must be called `pages` (any GitLab version): its public/ artifact is what Pages serves.
+pages:
+  stage: deploy
+  rules:
+    - if: '$CI_PIPELINE_SOURCE =~ /^(web|api|trigger)$/ && $FDROID_SOURCE =~ /^(file|none)$/ && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  resource_group: fdroid-publish
+  before_script: *fdroidkit-tools
+  script:
+    - |
+      set -euo pipefail
+      export PATH="${FDROIDKIT_VENV:-/opt/fdroidkit}/bin:$PATH"
+      repo="$FDROIDKIT_REPO"
+      work="$(mktemp -d)"   # outside the git tree: fdroidkit refuses a key inside it
+      wipe() { if [ -f "$work/index.p12" ]; then shred -u "$work/index.p12" 2>/dev/null || true; fi; rm -rf "$work"; }
+      trap wipe EXIT
+
+      url="$(sed -n 's/^repo_url: *//p' "$repo/config.yml" | tr -d "\"'" | sed 's:/*$::')"
+      if [ -n "${CI_PAGES_URL:-}" ] && [ "$url" != "${CI_PAGES_URL%/}/fdroid/repo" ]; then
+        echo "WARNING: repo_url in $repo/config.yml is $url but this project's Pages URL is ${CI_PAGES_URL%/}/fdroid/repo."
+        echo "         Fine for a custom domain; otherwise fix repo_url (unique domains are on by default, see docs/gitlab.md)."
+      fi
+
+      tools=()
+      if [ -n "${FDROIDKIT_FDROID:-}" ]; then tools+=(--fdroid "$FDROIDKIT_FDROID"); fi
+      if [ "$FDROIDKIT_RESTORE" = "true" ]; then fdroidkit --repo "$repo" restore; fi
+
+      if [ -z "${FDROID_KEYSTORE_B64:-}" ]; then echo "FDROID_KEYSTORE_B64 is not set (CI/CD variable, base64 of the index keystore)"; exit 1; fi
+      if [ -f "$FDROID_KEYSTORE_B64" ]; then b64="$(cat "$FDROID_KEYSTORE_B64")"; else b64="$FDROID_KEYSTORE_B64"; fi
+      (umask 077 && printf '%s' "$b64" | base64 -d > "$work/index.p12")
+      unset FDROID_KEYSTORE_B64 b64
+      export FDROID_KEYSTORE="$work/index.p12"
+
+      if [ "$FDROID_SOURCE" = "none" ]; then
+        fdroidkit --repo "$repo" refresh --no-deploy --no-readback "${tools[@]}"
+      else
+        if [ -z "$FDROID_PACKAGE" ] || [ -z "$FDROID_APK_URL" ]; then echo "FDROID_PACKAGE and FDROID_APK_URL are required for FDROID_SOURCE=file"; exit 1; fi
+        curl -fsSL --retry 3 -o "$work/in.apk" "$FDROID_APK_URL"
+        version=()
+        if [ -n "$FDROID_VERSION_CODE" ]; then version+=("$FDROID_VERSION_CODE"); fi
+        if [ -n "$FDROID_VERSION_NAME" ]; then version+=("$FDROID_VERSION_NAME"); fi
+        bt=()
+        if [ -n "${FDROIDKIT_BUILD_TOOLS:-}" ]; then bt+=(--build-tools "$FDROIDKIT_BUILD_TOOLS"); fi
+        fdroidkit --repo "$repo" publish "$FDROID_PACKAGE" "${version[@]}" --source file \
+          --apk "$work/in.apk" --no-deploy --no-readback "${bt[@]}" "${tools[@]}"
+      fi
+
+      # Pages tree: landing page at the root, the repo under fdroid/.
+      umask 022
+      fdroidkit --repo "$repo" site --out site
+      fdroidkit --repo "$repo" verify --site site
+      rm -rf public
+      mkdir -p public/fdroid
+      cp -a "$repo/site/." public/
+      cp -a "$repo/repo" public/fdroid/repo
+      if [ -d "$repo/archive" ]; then cp -a "$repo/archive" public/fdroid/archive; fi
+      du -sh public
+
+      if [ "$FDROID_SOURCE" = "file" ]; then
+        git add "$repo/metadata"
+        if git -c user.name="fdroidkit" -c user.email="fdroidkit@users.noreply.gitlab.com" \
+             commit -q -m "F-Droid: $FDROID_PACKAGE $FDROID_VERSION_NAME ($FDROID_VERSION_CODE) [skip ci]"; then
+          if [ -n "${FDROID_PUSH_TOKEN:-}" ]; then
+            git push -q "https://oauth2:${FDROID_PUSH_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git" "HEAD:${CI_COMMIT_BRANCH}"
+          else
+            echo "WARNING: FDROID_PUSH_TOKEN is not set: commit $repo/metadata from the job artifact yourself,"
+            echo "         or the next publish starts from the old CurrentVersionCode."
+          fi
+        fi
+      fi
+  artifacts:
+    paths: [public, "$FDROIDKIT_REPO/metadata"]
+    expire_in: 1 week
+
+# Read the live repo back once Pages has deployed (index signature, landing page
+# fingerprints, pins, versions).
+verify-live:
+  stage: verify
+  needs: [pages]
+  rules:
+    - if: '$CI_PIPELINE_SOURCE =~ /^(web|api|trigger)$/ && $FDROID_SOURCE =~ /^(file|none)$/ && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  before_script: *fdroidkit-tools
+  script:
+    - |
+      set -euo pipefail
+      export PATH="/opt/fdroidkit/bin:$PATH"
+      url="$(sed -n 's/^repo_url: *//p' "$FDROIDKIT_REPO/config.yml" | tr -d "\"'" | sed 's:/*$::')"
+      site="${url%/fdroid/repo}"
+      for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+        live="$(curl -fsS "$url/index-v2.json" | python3 -c 'import json,sys; print(json.load(sys.stdin)["repo"]["timestamp"])' || true)"
+        built="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["repo"]["timestamp"])' public/fdroid/repo/index-v2.json)"
+        if [ "$live" = "$built" ]; then break; fi
+        echo "waiting for Pages to serve the new index ($i)"; sleep 15
+      done
+      live_dir="$CI_PROJECT_DIR/live"
+      mkdir -p "$live_dir"
+      curl -fsS "$site/" -o "$live_dir/index.html"
+      curl -fsS "$site/qr.svg" -o "$live_dir/qr.svg" || true
+      fdroidkit --repo "$FDROIDKIT_REPO" verify --site "$live_dir" --live "$url"
+
+# Health check of the live repo: a pipeline schedule (Build > Pipeline schedules, e.g.
+# weekly), or Run pipeline with FDROID_SOURCE=doctor. A failed check fails the pipeline
+# and GitLab mails you.
+doctor:
+  stage: verify
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+    - if: '$CI_PIPELINE_SOURCE =~ /^(web|api|trigger)$/ && $FDROID_SOURCE == "doctor"'
+  before_script:
+    - apt-get update -qq
+    - DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends ca-certificates git python3-venv >/dev/null
+    - python3 -m venv /opt/fdroidkit
+    - /opt/fdroidkit/bin/pip install --quiet --disable-pip-version-check "$FDROIDKIT_INSTALL"
+  script:
+    - |
+      set -euo pipefail
+      /opt/fdroidkit/bin/fdroidkit doctor --repo "$FDROIDKIT_REPO" --budget "$FDROIDKIT_DOCTOR_BUDGET"

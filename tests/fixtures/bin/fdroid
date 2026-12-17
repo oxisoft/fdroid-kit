@@ -20,9 +20,15 @@ if cmd == "update":
     for apk in sorted(repo.glob("*.apk")):
         i = _fixture.info(apk)
         h = hashlib.sha256(apk.read_bytes()).hexdigest()
-        pk.setdefault(i["package"], {"versions": {}})["versions"][h] = {
-            "file": {"name": "/" + apk.name}, "manifest": {"versionCode": i["versionCode"]}}
-    (repo / "index-v2.json").write_text(json.dumps({"repo": {"timestamp": int(time.time() * 1000)}, "packages": pk}))
+        pk.setdefault(i["package"], {"metadata": {"name": {"en-US": i["package"]}}, "versions": {}})["versions"][h] = {
+            "file": {"name": "/" + apk.name, "size": apk.stat().st_size},
+            "manifest": {"versionCode": i["versionCode"], "versionName": i.get("versionName", "")}}
+    raw = json.dumps({"repo": {"timestamp": int(time.time() * 1000), "name": {"en-US": "Fixture"},
+                               "address": "https://fdroid.example.com/fdroid/repo"}, "packages": pk}).encode()
+    (repo / "index-v2.json").write_bytes(raw)
+    # Signed-index stand-in: entry.json names the index by hash, keytool (stand-in) reads entry.jar.
+    (repo / "entry.json").write_text(json.dumps({"index": {"name": "/index-v2.json",
+                                                           "sha256": hashlib.sha256(raw).hexdigest()}}))
     (repo / "entry.jar").write_bytes(b"jar")
 elif cmd == "deploy":
     dest = Path(os.environ["FAKE_WEBROOT"]) / "fdroid" / "repo"

@@ -1,0 +1,9 @@
+#!/usr/bin/env python3
+"""Stand-in for keytool: `-printcert -jarfile <jar>` prints one fixed signer certificate."""
+import sys
+
+if "-printcert" not in sys.argv or "-jarfile" not in sys.argv:
+    sys.exit("fake keytool: only -printcert -jarfile is supported")
+FP = "AB" * 32
+colon = ":".join(FP[i:i + 2] for i in range(0, 64, 2))
+print(f"Signer #1:\n\nCertificate #1:\nOwner: CN=fixture\n\t SHA1: 00\n\t SHA256: {colon}")

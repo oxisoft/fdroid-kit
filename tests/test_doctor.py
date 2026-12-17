@@ -421,7 +421,7 @@ def test_storage_missing_size_warns():
     assert status(rep, "storage", "sizes") == "warn"
 
 
-@pytest.mark.parametrize("spec,want", [("github-pages", 10**9), ("123456", 123456), ("500M", 500 * MB),
+@pytest.mark.parametrize("spec,want", [("github-pages", 10**9), ("gitlab-pages", 10**9), ("123456", 123456), ("500M", 500 * MB),
                                        ("2G", 2 * 10**9), ("1GiB", 2**30), ("1.5gb", 1_500_000_000)])
 def test_parse_budget(spec, want):
     assert dr.parse_budget(spec)[0] == want
