@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.13 (2026-12-17)
+
 - **`fdroidkit remove-app <pkg>`** retires an app: it deletes the app's metadata (and with it the
   signer pins), listings, APKs and signature files in `repo/` (and `archive/` unless
   `--keep-archive`), the graphics `fdroid update` wrote, and its `fdroidkit.json` entries, then

@@ -7,7 +7,7 @@ adds it to your F-Droid repo, deploys it and reads it back from the live index. 
 install from F-Droid and update from Play, or the other way round, because both channels ship the
 same Google-signed APK.
 
-> Status: **v0.1.12**. Nine commands (with `doctor`, `refresh`, `restore`, `secrets-scan`), two publish actions and a doctor action, tested on real Play-signed
+> Status: **v0.1.13**. Ten commands (with `doctor`, `refresh`, `restore`, `secrets-scan`, `remove-app`), two publish actions and a doctor action, tested on real Play-signed
 > and self-signed (GitHub Release) APKs. See the [CHANGELOG](CHANGELOG.md).
 
 **Live examples:** [fdroid.oxisoft.io](https://fdroid.oxisoft.io) (self-hosted, Play-signed apps,
@@ -23,7 +23,7 @@ On your own server (Gitea / Forgejo runner, nginx serving the repo). Needs Pytho
 (`keytool`), the Android build-tools and [fdroidserver](https://f-droid.org/docs/Installing_the_Server_and_Repo_Tools/).
 
 ```
-pip install "fdroidkit[site] @ git+https://github.com/oxisoft/fdroid-kit@v0.1.12"
+pip install "fdroidkit[site] @ git+https://github.com/oxisoft/fdroid-kit@v0.1.13"
 export FDROID_KEYSTORE_PASS="$(head -c 32 /dev/urandom | base64)"   # store it in your password manager
 fdroidkit --repo fdroid init --name "Example Apps" --url https://fdroid.example.com/fdroid/repo
 fdroidkit --repo fdroid add-app com.example.app --discover-signer universal.apk
@@ -170,7 +170,7 @@ fdroidkit --repo /srv/fdroid publish com.example.app 42 1.4.0 --source file --ap
 Tools are found on their own: build-tools from `--build-tools`, `$ANDROID_HOME`, `sdk_path` in
 config.yml or `~/android`; `fdroid` on PATH; the live URL from `repo_url`. Exit codes: 0 ok,
 1 the APK was refused, 3 setup error. `--source play` needs the `play` extra:
-`pip install "fdroidkit[play] @ git+https://github.com/oxisoft/fdroid-kit@v0.1.12"`.
+`pip install "fdroidkit[play] @ git+https://github.com/oxisoft/fdroid-kit@v0.1.13"`.
 
 ### refresh
 
@@ -289,7 +289,7 @@ whether the live versionCode lags the local metadata or index. Exit 0 healthy (w
 Gitea / Forgejo:
 
 ```yaml
-- uses: https://github.com/oxisoft/fdroid-kit/actions/gitea@v0.1.12
+- uses: https://github.com/oxisoft/fdroid-kit/actions/gitea@v0.1.13
   env: { PLAY_SA_JSON: "${{ secrets.PLAY_SA_JSON }}" }
   with: { package: com.example.app, version-code: "42", version-name: "1.4.0", repo-path: /srv/fdroid }
 ```
@@ -303,7 +303,7 @@ throwaway venv, so the runner needs only Python 3.10+, the Android build-tools a
 GitHub Actions + GitHub Pages (no server at all):
 
 ```yaml
-- uses: oxisoft/fdroid-kit/.github/actions/publish@v0.1.12
+- uses: oxisoft/fdroid-kit/.github/actions/publish@v0.1.13
   env:
     FDROID_KEYSTORE_B64: ${{ secrets.FDROID_KEYSTORE_B64 }}
     FDROID_KEYSTORE_PASS: ${{ secrets.FDROID_KEYSTORE_PASS }}
@@ -332,11 +332,11 @@ jobs:
   doctor:
     runs-on: ubuntu-latest
     steps:
-      - uses: oxisoft/fdroid-kit/.github/actions/doctor@v0.1.12
+      - uses: oxisoft/fdroid-kit/.github/actions/doctor@v0.1.13
         with: { url: https://fdroid.example.com/fdroid/repo }
 ```
 
-Gitea / Forgejo: `uses: https://github.com/oxisoft/fdroid-kit/actions/doctor@v0.1.12` on any runner
+Gitea / Forgejo: `uses: https://github.com/oxisoft/fdroid-kit/actions/doctor@v0.1.13` on any runner
 with Python 3.10+. Inputs: `url`, `repo-path` (adds the pin and version checks), `site-url`,
 `all-versions`, `apk-scan`, `fail-on-warn`; outputs `report` (JSON path) and `ok`. The GitHub
 action also writes a job summary and uploads the JSON as an artifact.
@@ -378,7 +378,7 @@ Also online at [oxisoft.github.io/fdroid-kit](https://oxisoft.github.io/fdroid-k
 - v0.1.10: `site.base_css: false` (site.css carries only the title badge rules, for a custom template with its own theme).
 - v0.1.11: install hints that work (the git URL with the extra; fdroidkit is not on PyPI), plus a guard test against bare PyPI hints.
 - v0.1.12: keys stay out of git (`publish`/`refresh` refuse an index key or passphrase in the work tree), `secrets-scan` over the whole history, and a guide for Codeberg Pages, Cloudflare Pages, Netlify and S3/R2.
-- Next release: `remove-app` (retire an app: metadata, pins, APKs, config entries, re-index, deploy, read back that it is gone) and the "Retiring an app" guide.
+- v0.1.13: `remove-app` (retire an app: metadata, pins, APKs, config entries, re-index, deploy, read back that it is gone) and the "Retiring an app" guide.
 
 ## In production
 
