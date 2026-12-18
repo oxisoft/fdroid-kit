@@ -36,7 +36,7 @@ variables:
     value: ""
     description: "URL of the signed APK to publish (file)"
   # Not shown in the form; change them here.
-  FDROIDKIT_INSTALL: "fdroidkit[play,site] @ git+https://github.com/oxisoft/fdroid-kit@v0.1.14"
+  FDROIDKIT_INSTALL: "fdroidkit[play,site] @ git+https://github.com/oxisoft/fdroid-kit@v0.1.15"
   FDROIDKIT_REPO: "fdroid"           # the F-Droid working tree in this project
   FDROIDKIT_RESTORE: "true"          # download the APKs the live index lists first
   FDROIDKIT_DOCTOR_BUDGET: "gitlab-pages"

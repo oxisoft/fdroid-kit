@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.15 (2026-12-18)
 
 - **`fdroidkit key-check`**: the restore drill for the index key. It proves a keystore (your
   backup) opens with its passphrase, holds a private key that signs, and is the key behind the
