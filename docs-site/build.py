@@ -54,6 +54,11 @@ PAGES = [
      "An F-Droid repository with Play-signed APKs uses two keys: Google holds the app signing key, "
      "you hold the index key. Where the index key lives, guards, and what losing it means.",
      "Signing model"),
+    ("docs/index-key.md", "index-key",
+     "Back up and restore an F-Droid repo index key | fdroid-kit",
+     "The F-Droid index key is the one secret you cannot get back. Backup rules, a restore drill "
+     "with fdroidkit key-check that proves a backup signs the live repo, and what to do after a loss.",
+     "Index key backup"),
     ("docs/play-protection.md", "play-protection",
      "Play automatic protection (com.pairip) and F-Droid | fdroid-kit",
      "Play automatic protection injects a com.pairip licence check that breaks Play-signed APKs "

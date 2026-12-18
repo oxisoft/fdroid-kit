@@ -149,6 +149,21 @@ def build_parser() -> argparse.ArgumentParser:
                         "count or e.g. 500M / 2G; warn at 80%%, fail at 100%% (default: report the total only)")
     s.add_argument("--json", action="store_true", help="machine-readable report on stdout")
 
+    s = sub.add_parser("key-check", help="restore drill: prove a keystore (e.g. your backup) opens and holds the "
+                       "key that signs the live repo")
+    s.add_argument("--keystore", metavar="PATH", help="keystore to check (default: keystore: in config.yml)")
+    s.add_argument("--alias", help="key alias (default: repo_keyalias in config.yml)")
+    s.add_argument("--config", metavar="PATH", help="config.yml to read keystore, alias, passphrases and repo_url "
+                   "from (default: config.yml of --repo)")
+    s.add_argument("--pass-env", metavar="NAME", help="environment variable with the keystore passphrase (default: "
+                   "keystorepass in config.yml, else $FDROID_KEYSTORE_PASS); never pass it on the command line")
+    s.add_argument("--key-pass-env", metavar="NAME", help="environment variable with the key passphrase, if it "
+                   "differs (default: keypass in config.yml, else the keystore passphrase)")
+    g = s.add_mutually_exclusive_group()
+    g.add_argument("--url", help="live repo URL to compare with (default: repo_url in config.yml)")
+    g.add_argument("--repo", dest="keycheck_repo", metavar="DIR",
+                   help="compare with the local DIR/repo/entry.jar instead of the live repo")
+
     sub.add_parser("secrets-scan", help="scan the git history of --repo for index keys and passphrases "
                    "(run before the first push)")
     return p
@@ -180,6 +195,8 @@ def main(argv: list[str] | None = None) -> int:
         return _doctor(args)
     if args.command == "secrets-scan":
         return _secrets_scan(args)
+    if args.command == "key-check":
+        return _key_check(args)
     print(f"fdroidkit {args.command}: not implemented yet (planned for {NOT_YET.get(args.command, 'later')}).",
           file=sys.stderr)
     return 2
@@ -389,6 +406,38 @@ def _doctor(args) -> int:
         return 3
     print(rep.to_json() if args.json else "\n".join(rep.lines()))
     return 0 if rep.ok else 1
+
+
+def _key_check(args) -> int:
+    import urllib.error
+    from pathlib import Path
+
+    from .keycheck import KeyCheckFailed, KeyCheckOptions, KeyCheckSetupError, check_key
+    from .site.keys import KeyReadError
+
+    local = Path(args.keycheck_repo) if args.keycheck_repo else None
+    config = Path(args.config) if args.config else None
+    if config is None and local is None and (Path(args.repo) / "config.yml").exists():
+        config = Path(args.repo) / "config.yml"  # `fdroidkit --repo DIR key-check`: live URL from its config
+    o = KeyCheckOptions(
+        keystore=Path(args.keystore) if args.keystore else None, alias=args.alias,
+        pass_env=args.pass_env, key_pass_env=args.key_pass_env, url=args.url, repo=local, config=config,
+    )
+    try:
+        res = check_key(o)
+    except KeyCheckFailed as e:
+        print(f"fdroidkit key-check: FAIL: {e}", file=sys.stderr)
+        return 1
+    except (KeyCheckSetupError, urllib.error.URLError, OSError) as e:
+        print(f"fdroidkit key-check: {e}", file=sys.stderr)
+        return 3
+    except KeyReadError as e:
+        print(f"fdroidkit key-check: cannot read the repo signer: {e}", file=sys.stderr)
+        return 3
+    print(f"key-check OK: {res.keystore} alias {res.alias!r} opens, its private key signs, and its "
+          f"fingerprint {res.key_fingerprint} matches {res.source}")
+    print("This file can sign the repo your users already trust.")
+    return 0
 
 
 def _secrets_scan(args) -> int:

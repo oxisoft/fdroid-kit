@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **`fdroidkit key-check`**: the restore drill for the index key. It proves a keystore (your
+  backup) opens with its passphrase, holds a private key that signs, and is the key behind the
+  live `entry.jar` (or a local `repo/entry.jar`). Exit 1 with its own reason for a missing file,
+  wrong passphrase, wrong alias, a certificate-only entry or a different key; the passphrase never
+  reaches a command line or the output.
+- **Index key guide.** [docs/index-key.md](docs/index-key.md): index key vs app signing key,
+  backup rules, the drill, and what to do after a loss or a leak. `init`'s backup reminder links it.
+
 ## 0.1.14 (2026-12-17)
 
 - **GitLab CI + GitLab Pages.** [examples/gitlab-pages.gitlab-ci.yml](examples/gitlab-pages.gitlab-ci.yml)

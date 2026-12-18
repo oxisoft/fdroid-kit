@@ -96,6 +96,7 @@ fdroidkit site          # landing page with fingerprint and add-repo QR, from th
 fdroidkit verify        # every fingerprint on the page matches the index key
 fdroidkit doctor --url https://fdroid.example.com/fdroid/repo   # audit the live repo
 fdroidkit secrets-scan  # no index key or passphrase anywhere in git history (before the first push)
+fdroidkit key-check --keystore backup.p12   # restore drill: this file can sign the live repo
 ```
 
 ### init
@@ -284,6 +285,20 @@ protection in the newest APK of each app (only the dex entries are fetched, by H
 whether the live versionCode lags the local metadata or index. Exit 0 healthy (warnings allowed),
 1 any failure, 3 the repo could not be read. Details: [docs/doctor.md](docs/doctor.md).
 
+### key-check
+
+```
+fdroidkit --repo /srv/fdroid key-check [--keystore backup.p12] [--url URL | --repo DIR]
+```
+
+The restore drill for the index key, the one secret you cannot get back. It opens the keystore
+with the passphrase from the environment (or `config.yml`), checks the alias holds a private key
+that can sign, and compares its certificate SHA-256 with the signer of the live `entry.jar` (or a
+local `repo/entry.jar`). Exit 0 = this file can sign the repo your users already trust; 1 with
+its own reason for a missing file, wrong passphrase, wrong alias or a different key. The
+passphrase is never on a command line or in the output. Backup rules and what to do after a
+loss: [docs/index-key.md](docs/index-key.md).
+
 ## In CI
 
 Gitea / Forgejo:
@@ -357,6 +372,7 @@ Full examples in [examples/](examples/).
 Also online at [oxisoft.github.io/fdroid-kit](https://oxisoft.github.io/fdroid-kit/).
 
 - [Signing model](docs/signing-model.md): the app key is never in the kit, the index key is the only secret.
+- [The index key](docs/index-key.md): back it up, prove the backup with `key-check`, and what to do after a loss or a leak.
 - [Play automatic protection](docs/play-protection.md)
 - [Setup traps](docs/setup-traps.md)
 - [GitHub Pages](docs/github-pages.md): repo on a hosted runner + Pages, key from secrets.

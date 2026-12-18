@@ -92,3 +92,10 @@ one entry per app, biggest first, with `package`, `bytes`, `versions`, `repo_byt
 `archive_bytes`, so you see which app to trim.
 
 Exit status 2 means a `--budget` value it could not read.
+
+## What doctor cannot see: your key backup
+
+doctor proves the live index is signed by the key users pinned, but not that you could sign it
+again if the working key were gone. Pair it with the restore drill: `fdroidkit key-check
+--keystore <backup>` against the same URL, when you make a backup and once a year. See
+[The index key](index-key.md).

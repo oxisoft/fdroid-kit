@@ -14,7 +14,8 @@ its fingerprint when a user adds the repo. It is the only secret the kit touches
 Pick one:
 
 - **Self-hosted runner**: the `.p12` sits on the runner host, mode 0600, outside the CI workspace,
-  covered by your backups. CI never handles it as a secret.
+  covered by your backups (prove a backup with `fdroidkit key-check`, see
+  [The index key](index-key.md)). CI never handles it as a secret.
 - **Hosted CI**: store it as `FDROID_KEYSTORE_B64` and `FDROID_KEYSTORE_PASS` repo secrets. The
   action writes it to `$RUNNER_TEMP` under umask 077 and wipes it in an `if: always()` step.
 
@@ -45,7 +46,8 @@ config holds no secret and can be committed.
 ## Losing the index key
 
 Costs every user a re-add of the repo under a new fingerprint. It never costs an app: the APKs keep
-their Play signature. `init` prints a backup reminder for this reason.
+their Play signature. `init` prints a backup reminder for this reason. Backup rules, the
+`key-check` restore drill and what to do after a loss or a leak: [The index key](index-key.md).
 
 ## Play service account
 

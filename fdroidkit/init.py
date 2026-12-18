@@ -242,5 +242,6 @@ def init(o: InitOptions, log=print) -> InitResult:
     if not o.icon:
         log(f"repo icon: a plain placeholder at {ICON_NAME} (repo root); replace it with your own 512 px PNG")
     log("BACK UP the keystore and the passphrase now: losing either makes every user re-add the repo.")
+    log("  rules + restore drill (fdroidkit key-check): https://oxisoft.github.io/fdroid-kit/index-key/")
     log("next: fdroidkit add-app <package> --discover-signer <apk>")
     return InitResult(cfg, keystore, fp, not o.icon)
