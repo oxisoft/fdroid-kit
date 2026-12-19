@@ -409,6 +409,11 @@ Extracted from [fdroid.oxisoft.io](https://fdroid.oxisoft.io), the F-Droid repo 
 each app's release job on a Gitea runner). The GitHub Pages variant runs in
 [oxisoft/fdroid-kit-example](https://github.com/oxisoft/fdroid-kit-example).
 
+## Related
+
+- **[OxiLytics](https://oxilytics.com/)**: self-hosted analytics for App Store and Google Play
+  (downloads, crashes, ratings and reviews), MIT licensed. Also for app publishers.
+
 ## Development
 
 ```

@@ -179,7 +179,7 @@ def shell(title: str, desc: str, canonical: str, body: str, current: str, src: s
 {edit}
 </main>
 </div>
-<footer>fdroid-kit, MIT licence. <a href="{GITHUB}">github.com/oxisoft/fdroid-kit</a></footer>
+<footer>fdroid-kit, MIT licence. <a href="{GITHUB}">github.com/oxisoft/fdroid-kit</a> · Also for app publishers: <a href="https://oxilytics.com/">OxiLytics</a></footer>
 </body>
 </html>
 """
