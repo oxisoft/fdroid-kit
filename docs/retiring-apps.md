@@ -81,7 +81,7 @@ jobs:
   remove:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # index key setup as in your publish workflow (docs/github-pages.md)
       - run: pip install "fdroidkit[site] @ git+https://github.com/oxisoft/fdroid-kit@v0.1.15" fdroidserver
       - run: fdroidkit --repo fdroid restore      # Pages: APKs are not in git
