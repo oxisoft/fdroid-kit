@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.16 (2026-12-19)
+
+- **Website link per app row.** When an app's metadata has a `WebSite` (http or https), its row on
+  the landing page carries a plain "<App> website" link next to Download APK, so the app's own
+  site is reachable without the detail dialog's script and by crawlers. Class `applink site`.
+
 ## 0.1.15 (2026-12-18)
 
 - **`fdroidkit key-check`**: the restore drill for the index key. It proves a keystore (your
