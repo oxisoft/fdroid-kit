@@ -52,7 +52,7 @@ summary { cursor: pointer; color: var(--accent); }
 }
 .appactions { flex: none; align-self: center; display: flex; flex-direction: column; gap: 8px; }
 .appactions .applink { align-self: stretch; text-align: center; }
-.applink.alt { border-color: var(--line); font-weight: 500; font-size: 0.9rem; }
+.applink.alt, .applink.site { border-color: var(--line); font-weight: 500; font-size: 0.9rem; }
 .alt-client { margin: 12px 0 0; color: var(--muted); font-size: 0.9rem; }
 footer { margin-top: 40px; color: var(--muted); font-size: 0.9rem; }
 .small { font-size: 0.8rem; }

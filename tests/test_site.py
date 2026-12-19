@@ -494,3 +494,30 @@ def test_base_css_must_be_a_boolean(tmp_path):
     repo = make_repo(tmp_path, brand={"base_css": "no"})
     with pytest.raises(rnd.SiteError, match="base_css must be true or false"):
         rnd.render(repo, Path("site"), runner=fake_runner())
+
+
+def test_row_links_the_app_website(tmp_path):
+    import html as h
+    repo = make_repo(tmp_path, brand={"obtainium": False})
+    rnd.render(repo, Path("site"), runner=fake_runner())
+    page = (repo / "site" / "index.html").read_text()
+    sites = re.findall(r'<a class="applink site" href="([^"]+)">([^<]+)</a>', page)
+    assert sites == [("https://com.example.alpha.example", "Alpha website"),
+                     ("https://com.example.zeta.example", h.escape("Zeta </script> app") + " website")]
+    # APK + website: two links share the actions column
+    assert page.count('<div class="appactions">') == 2
+
+
+def test_row_skips_a_non_http_website(tmp_path):
+    repo = make_repo(tmp_path)
+    idx = repo / "repo" / "index-v2.json"
+    data = json.loads(idx.read_text())
+    for p in data["packages"].values():
+        p["metadata"]["webSite"] = "javascript:alert(1)"
+    raw = json.dumps(data).encode()
+    idx.write_bytes(raw)
+    (repo / "repo" / "entry.json").write_text(
+        json.dumps({"index": {"name": "/index-v2.json", "sha256": hashlib.sha256(raw).hexdigest()}}))
+    rnd.render(repo, Path("site"), runner=fake_runner())
+    page = (repo / "site" / "index.html").read_text()
+    assert 'class="applink site"' not in page

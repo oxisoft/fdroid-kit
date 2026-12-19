@@ -332,12 +332,18 @@ def _app_rows(apps: list[dict]) -> str:
                       + "".join(f'<span class="badge">{e(t)}</span>' for t in a["tags"]) + "</div>")
         tb = a.get("titleBadge")
         tbadge = f' <span class="tbadge tb-{tb["color"][1:]}">{e(tb["text"])}</span>' if tb else ""
-        dl = (f'<a class="applink" href="{e(a.get("href_apk", a["apk"]))}" aria-label="Download APK for {e(a["name"])}">'
-              "Download APK</a>") if a["apk"] else ""
+        links = []
+        if a["apk"]:
+            links.append(f'<a class="applink" href="{e(a.get("href_apk", a["apk"]))}" '
+                         f'aria-label="Download APK for {e(a["name"])}">Download APK</a>')
+        # A crawlable link to the app's own site (metadata WebSite), so the row is not only
+        # reachable through the detail dialog's script. http(s) only.
+        if re.match(r"https?://", a.get("website") or ""):
+            links.append(f'<a class="applink site" href="{e(a["website"])}">{e(a["name"])} website</a>')
         if a.get("obtainium"):
-            dl = ('<div class="appactions">' + dl
-                  + f'<a class="applink alt" href="{e(a["obtainium"])}" '
-                  f'aria-label="Add {e(a["name"])} to Obtainium">Add to Obtainium</a></div>')
+            links.append(f'<a class="applink alt" href="{e(a["obtainium"])}" '
+                         f'aria-label="Add {e(a["name"])} to Obtainium">Add to Obtainium</a>')
+        dl = ('<div class="appactions">' + "".join(links) + "</div>") if len(links) > 1 else "".join(links)
         desc = "".join(f"<p>{e(p)}</p>" for p in a["description"])
         more = f"<details><summary>More</summary>{desc}</details>" if desc else ""
         rows.append(f'''      <div class="app" id="{e(a["id"])}" data-app="{e(a["id"])}">
