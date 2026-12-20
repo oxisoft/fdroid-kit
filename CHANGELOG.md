@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Docs:** the docs site's sitemap.xml now carries a `<lastmod>` per page, the date of the last
+  commit touching that page's source, so search engines see which guides are new or changed.
+
 ## 0.1.16 (2026-12-19)
 
 - **Website link per app row.** When an app's metadata has a `WebSite` (http or https), its row on

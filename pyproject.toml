@@ -23,7 +23,7 @@ dependencies = []
 [project.optional-dependencies]
 play = ["google-api-python-client", "google-auth"]
 site = ["qrcode", "pillow"]
-dev = ["pytest", "qrcode", "pyyaml"]
+dev = ["pytest", "qrcode", "pyyaml", "markdown-it-py"]
 
 [project.scripts]
 fdroidkit = "fdroidkit.cli:main"

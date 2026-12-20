@@ -14,6 +14,7 @@ import html
 import posixpath
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -185,6 +186,32 @@ def shell(title: str, desc: str, canonical: str, body: str, current: str, src: s
 """
 
 
+def lastmod(src: str, root: Path = ROOT) -> str | None:
+    """Date (YYYY-MM-DD) of the last commit touching src, or None without git history.
+
+    Never falls back to today's date: a made-up lastmod teaches crawlers to ignore it.
+    CI needs a full clone (fetch-depth: 0), else every page gets the shallow tip's date.
+    """
+    try:
+        res = subprocess.run(["git", "log", "-1", "--format=%cs", "--", src], cwd=root,
+                             capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    day = res.stdout.strip()
+    return day if res.returncode == 0 and re.fullmatch(r"\d{4}-\d{2}-\d{2}", day) else None
+
+
+def sitemap(root: Path = ROOT) -> str:
+    rows = []
+    for src, slug, *_ in PAGES:
+        day = lastmod(src, root)
+        mod = f"<lastmod>{day}</lastmod>" if day else ""
+        rows.append(f"  <url><loc>{BASE_URL}{slug + '/' if slug else ''}</loc>{mod}</url>")
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            + "\n".join(rows) + "\n</urlset>\n")
+
+
 def build(out: Path) -> dict[str, str]:
     by_src = {src: slug for src, slug, *_ in PAGES}
     if out.exists():
@@ -203,12 +230,7 @@ def build(out: Path) -> dict[str, str]:
         f'<h1>Page not found</h1><p><a href="{BASE_PATH}">Back to the fdroid-kit docs</a></p>',
         "-", None), encoding="utf-8")
     shutil.copy(HERE / "style.css", out / "style.css")
-    urls = "\n".join(f"  <url><loc>{BASE_URL}{slug + '/' if slug else ''}</loc></url>"
-                     for _, slug, *_ in PAGES)
-    (out / "sitemap.xml").write_text(
-        '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        f"{urls}\n</urlset>\n", encoding="utf-8")
+    (out / "sitemap.xml").write_text(sitemap(), encoding="utf-8")
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE_URL}sitemap.xml\n",
                                     encoding="utf-8")
     (out / ".nojekyll").write_text("", encoding="utf-8")
