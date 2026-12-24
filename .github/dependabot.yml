@@ -1,0 +1,13 @@
+version: 2
+updates:
+  # Workflows and the composite actions users pin (@vX.Y.Z) stay on current action majors.
+  - package-ecosystem: github-actions
+    directories:
+      - "/"
+      - "/.github/actions/*"
+      - "/actions/*"
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
