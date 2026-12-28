@@ -22,6 +22,10 @@ Each of these cost real time on a production repo. fdroidkit handles them; this 
   protection on, the APK Play generates carries a `com.pairip` licence check and shows a "get this
   app from Play" wall after an install from your repo. `add-app`, `publish` and `doctor` scan for it;
   the fix is a Play Console setting, see [Play automatic protection](play-protection.md).
+- **An app whose package is not registered with Google.** From 2027 certified Android devices
+  install an app only if its package name and signing key are registered to a verified developer,
+  whatever the source; an unregistered app needs the user's one-day advanced flow setup. Register
+  each package and its signer digest yourself (fdroidkit does not check registration), see [Android developer verification](developer-verification.md).
 - **Cache**: `index*` and `entry*` must be `no-cache`, or clients see the new APK only hours later.
 - **A key that ever reached a commit stays in history.** `git rm` and a later `.gitignore` do not
   remove it. `publish` and `refresh` refuse a key or passphrase file inside the git tree, and

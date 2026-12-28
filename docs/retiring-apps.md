@@ -17,7 +17,9 @@ that it ends), for example a notice on start with a link. After the removal you 
 them through an update anymore.
 
 A renamed package is a new app: publish the new one first (`add-app` + `publish`), let the last
-release of the old one point to it, then remove the old one.
+release of the old one point to it, then remove the old one. Register the new package name with its
+signing key for Google's [Android developer verification](developer-verification.md) before that
+last release goes out, or the link sends users to an app their phone may refuse to install.
 
 ## Remove it
 

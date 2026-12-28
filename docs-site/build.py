@@ -87,9 +87,9 @@ PAGES = [
      "doctor"),
     ("docs/developer-verification.md", "developer-verification",
      "Android developer verification 2027: keep an own F-Droid repo working | fdroid-kit",
-     "Google's Android developer verification (2026 in four countries, global in 2027): what it "
-     "requires, what still installs, and how an own F-Droid repo with Play-signed or self-signed "
-     "APKs stays installable.",
+     "Android developer verification, enforced in four countries since September 2026 and "
+     "globally in 2027: what it requires, what still installs, and how an own F-Droid repo with "
+     "Play-signed or self-signed APKs stays installable.",
      "Developer verification"),
 ]
 

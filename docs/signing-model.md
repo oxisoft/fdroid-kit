@@ -4,7 +4,9 @@ An F-Droid repo that serves Play-signed APKs involves two unrelated keys.
 
 **1. The app signing key** signs the APK. With Play App Signing, Google holds it. fdroidkit never
 sees, needs or stores it: it only checks that the APK's signer digests match the pins in
-`AllowedAPKSigningKeys`. This is what makes F-Droid and Play installs update each other. One
+`AllowedAPKSigningKeys`. This is what makes F-Droid and Play installs update each other, and it is
+the key Google's [Android developer verification](developer-verification.md) registers for the
+package, so the APK from your repo installs like the one from Play. One
 catch: if the app has Play automatic protection on, the APK Play signs for you carries a
 `com.pairip` licence check that walls every install from your repo; fdroidkit refuses such an APK,
 see [Play automatic protection](play-protection.md).

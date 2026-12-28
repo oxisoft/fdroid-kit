@@ -86,7 +86,9 @@ fdroidkit --repo /srv/fdroid add-app io.example.tool --from-github example/tool 
 ```
 
 After a signing key rotation the APK carries two signers; `--discover-signer` pins both. A pin
-you know from elsewhere: `--pin <sha256>` (repeatable).
+you know from elsewhere: `--pin <sha256>` (repeatable). Keep these digests at hand: they are the
+fingerprints Google's [Android developer verification](developer-verification.md) asks you to
+register for each package of a self-signed app.
 
 ## 3. First refresh
 

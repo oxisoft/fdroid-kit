@@ -16,7 +16,9 @@ Losing the index key costs no app. Installed apps keep updating from Google Play
 in a new repo carry the same app signature, so phones accept them as updates of what they have.
 What breaks is the repo itself: clients refuse an index signed by another key.
 
-More on the split: [Signing model](signing-model.md).
+More on the split: [Signing model](signing-model.md). The index key also plays no part in Google's
+[Android developer verification](developer-verification.md): Google registers the app signing key
+per package, so a new index key never changes whether an app installs.
 
 ## Back it up
 
