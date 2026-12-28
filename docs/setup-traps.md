@@ -18,6 +18,10 @@ Each of these cost real time on a production repo. fdroidkit handles them; this 
   `user@host:port` form does not work there.
 - **Client intent filter**: serve the repo at `/fdroid/repo` so "add repo" links open the F-Droid
   client. See [examples/nginx-fdroid.conf](../examples/nginx-fdroid.conf).
+- **A Play-signed APK that only works when installed from Play.** If the app has Play automatic
+  protection on, the APK Play generates carries a `com.pairip` licence check and shows a "get this
+  app from Play" wall after an install from your repo. `add-app`, `publish` and `doctor` scan for it;
+  the fix is a Play Console setting, see [Play automatic protection](play-protection.md).
 - **Cache**: `index*` and `entry*` must be `no-cache`, or clients see the new APK only hours later.
 - **A key that ever reached a commit stays in history.** `git rm` and a later `.gitignore` do not
   remove it. `publish` and `refresh` refuse a key or passphrase file inside the git tree, and

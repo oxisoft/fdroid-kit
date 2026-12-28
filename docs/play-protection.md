@@ -1,10 +1,16 @@
-# Play automatic protection (com.pairip): symptoms, check, fix
+# Play automatic protection (com.pairip) in an F-Droid repo: check and turn it off
+
+If your F-Droid repo serves the APKs Google Play generates and signs (Play App Signing), one Play
+Console setting decides whether those APKs work for your users at all. With automatic protection
+on, Play injects a licence check, and every install from your repo ends on a "get this app from
+Play" wall. fdroidkit scans each APK for that check and refuses to publish a protected one; this
+page explains the check, how to test an APK yourself and how to get a clean APK from Play again.
+
+## What Play adds
 
 Play Console can add "automatic protection" to an app. Play then injects a licence check
 (classes under `com.pairip`) into the APKs it generates and signs. On a device where the app was
-not installed by Google Play, the check shows a "get this app from Play" wall and the app is
-unusable. This page shows how to recognise it, how to check an APK yourself and how to get a
-clean APK again.
+not installed by Google Play, the check shows the wall and the app is unusable.
 
 Why it bites F-Droid repos:
 

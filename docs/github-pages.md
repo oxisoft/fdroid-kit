@@ -68,8 +68,8 @@ and uploads the Pages artifact; nothing is bumped, so there is nothing to commit
 
 What the action does: installs fdroidkit + fdroidserver in a venv, restores the APKs the
 live index lists (so APKs never go into git), writes the index key under `$RUNNER_TEMP`
-with umask 077, runs every fdroidkit check (identity, signer pins, versionCode, Play
-protection guard), `fdroid update`, renders the landing page, checks every fingerprint on
+with umask 077, runs every fdroidkit check (identity, signer pins, versionCode, the
+[Play automatic protection](play-protection.md) guard for Play-signed APKs), `fdroid update`, renders the landing page, checks every fingerprint on
 it against the key (`fdroidkit verify`), uploads `site/` + `fdroid/repo/` as the Pages
 artifact, and in an `if: always()` step shreds the key and the venv.
 

@@ -61,9 +61,9 @@ PAGES = [
      "with fdroidkit key-check that proves a backup signs the live repo, and what to do after a loss.",
      "Index key backup"),
     ("docs/play-protection.md", "play-protection",
-     "com.pairip fix: Play automatic protection wall | fdroid-kit",
-     "Fix the com.pairip \"get this app from Play\" wall: symptoms, how to check an APK for Play "
-     "automatic protection, and how to turn it off in Play Console.",
+     "Play automatic protection (com.pairip) in F-Droid repos | fdroid-kit",
+     "Serving Play-signed APKs in your own F-Droid repo? Play automatic protection (com.pairip) "
+     "walls them outside Play: how to check an APK and turn it off.",
      "Play protection"),
     ("docs/setup-traps.md", "setup-traps",
      "fdroidserver setup traps for a self-hosted F-Droid repo | fdroid-kit",
