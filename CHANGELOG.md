@@ -4,6 +4,8 @@
 
 - **Docs:** the docs site's sitemap.xml now carries a `<lastmod>` per page, the date of the last
   commit touching that page's source, so search engines see which guides are new or changed.
+- **Docs:** each docs deploy now notifies IndexNow (Bing, Yandex, Seznam, Naver; Bing also feeds
+  DuckDuckGo and ChatGPT search) with the site's pages. The key file is published at the site root.
 
 ## 0.1.16 (2026-12-19)
 

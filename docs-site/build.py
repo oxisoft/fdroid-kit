@@ -236,7 +236,19 @@ def build(out: Path) -> dict[str, str]:
     (out / ".nojekyll").write_text("", encoding="utf-8")
     # Google Search Console ownership file (URL-prefix property, oximancer@oxisoft.io).
     (out / GSC_FILE).write_text(f"google-site-verification: {GSC_FILE}", encoding="utf-8")
+    # IndexNow key file (Bing, Yandex, Seznam, Naver; Bing feeds DuckDuckGo and ChatGPT search).
+    # Public by design and fixed in docs-site/indexnow-key; never remove it. docs.yml pings
+    # api.indexnow.org with it after each deploy.
+    key = indexnow_key()
+    (out / f"{key}.txt").write_text(key, encoding="utf-8")
     return pages
+
+
+def indexnow_key() -> str:
+    key = (HERE / "indexnow-key").read_text(encoding="utf-8").strip()
+    if not re.fullmatch(r"[a-zA-Z0-9-]{8,128}", key):
+        raise SystemExit(f"docs-site/indexnow-key: not a valid IndexNow key: {key!r}")
+    return key
 
 
 def check(pages: dict[str, str]) -> list[str]:
