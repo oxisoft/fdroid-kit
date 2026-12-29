@@ -4,13 +4,14 @@
     python docs-site/build.py [--out _site]
 
 Needs only markdown-it-py (`pip install markdown-it-py`, CommonMark like GitHub). Writes one page per guide with its own
-title, meta description and canonical URL, plus sitemap.xml, llms.txt, robots.txt and 404.html,
+title, meta description, canonical URL, schema.org JSON-LD and og:image social card, plus sitemap.xml, llms.txt, robots.txt and 404.html,
 then checks every internal link and anchor. Exit 1 on a broken link.
 """
 from __future__ import annotations
 
 import argparse
 import html
+import json
 import posixpath
 import re
 import shutil
@@ -26,6 +27,11 @@ BASE_URL = "https://oxisoft.github.io/fdroid-kit/"
 BASE_PATH = "/fdroid-kit/"
 GSC_FILE = "googled02e40a1bd3b1d9f.html"
 GITHUB = "https://github.com/oxisoft/fdroid-kit"
+# Social card for og:image / twitter:image (same image as the GitHub repo preview).
+SOCIAL_CARD = "social-card.png"
+SOCIAL_CARD_SIZE = (1280, 640)
+SOCIAL_CARD_ALT = "fdroid-kit: self-hosted F-Droid repository for Play-signed APKs"
+PUBLISHER = {"@type": "Organization", "name": "OxiSoft", "url": "https://oxisoft.io/"}
 
 # source file, page slug ("" = home), <title>, meta description, nav label
 PAGES = [
@@ -150,7 +156,72 @@ def render(src: str, by_src: dict[str, str]) -> str:
     return HREF.sub(lambda m: f'{m.group(1)}="{html.escape(rewrite(src, html.unescape(m.group(2)), by_src), quote=True)}"', body)
 
 
-def shell(title: str, desc: str, canonical: str, body: str, current: str, src: str | None) -> str:
+def version(root: Path = ROOT) -> str | None:
+    """Released version from pyproject.toml (bumped together with each tag)."""
+    m = re.search(r'^version\s*=\s*"([^"]+)"', (root / "pyproject.toml").read_text(encoding="utf-8"),
+                  re.M)
+    return m.group(1) if m else None
+
+
+def json_ld(slug: str, title: str, desc: str, canonical: str, src: str,
+            root: Path = ROOT) -> dict:
+    """schema.org data for one page: SoftwareSourceCode on the home page, TechArticle +
+    BreadcrumbList on each guide. Facts only from the repo (no invented ratings or dates)."""
+    image = BASE_URL + SOCIAL_CARD
+    if not slug:
+        node = {
+            "@context": "https://schema.org",
+            "@type": "SoftwareSourceCode",
+            "name": "fdroid-kit",
+            "alternateName": "fdroidkit",
+            "description": desc,
+            "url": canonical,
+            "codeRepository": GITHUB,
+            "license": "https://opensource.org/licenses/MIT",
+            "programmingLanguage": "Python",
+            "runtimePlatform": "Python 3",
+            "image": image,
+            "author": PUBLISHER,
+            "publisher": PUBLISHER,
+        }
+        ver = version(root)
+        if ver:
+            node["version"] = ver
+        return node
+    name = title.removesuffix(" | fdroid-kit")
+    article = {
+        "@type": "TechArticle",
+        "headline": name[:110],
+        "description": desc,
+        "url": canonical,
+        "mainEntityOfPage": canonical,
+        "image": image,
+        "inLanguage": "en",
+        "author": PUBLISHER,
+        "publisher": PUBLISHER,
+        "isPartOf": {"@type": "WebSite", "name": "fdroid-kit docs", "url": BASE_URL},
+    }
+    day = lastmod(src, root)
+    if day:
+        article["dateModified"] = day
+    crumbs = {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Docs", "item": BASE_URL},
+            {"@type": "ListItem", "position": 2, "name": name, "item": canonical},
+        ],
+    }
+    return {"@context": "https://schema.org", "@graph": [article, crumbs]}
+
+
+def ld_script(data: dict) -> str:
+    # `</` escaped so no text value can close the script element early.
+    text = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    return f'<script type="application/ld+json">{text}</script>\n'
+
+
+def shell(title: str, desc: str, canonical: str, body: str, current: str, src: str | None,
+          ld: dict | None = None) -> str:
     cur = ' aria-current="page"'
     nav = "\n".join(
         f'<li><a href="{page_url(slug)}"{cur if slug == current else ""}>{html.escape(label)}</a></li>'
@@ -170,8 +241,17 @@ def shell(title: str, desc: str, canonical: str, body: str, current: str, src: s
 <meta property="og:title" content="{html.escape(title, quote=True)}">
 <meta property="og:description" content="{html.escape(desc, quote=True)}">
 <meta property="og:url" content="{canonical}">
+<meta property="og:site_name" content="fdroid-kit">
+<meta property="og:image" content="{BASE_URL}{SOCIAL_CARD}">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="{SOCIAL_CARD_SIZE[0]}">
+<meta property="og:image:height" content="{SOCIAL_CARD_SIZE[1]}">
+<meta property="og:image:alt" content="{html.escape(SOCIAL_CARD_ALT, quote=True)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{BASE_URL}{SOCIAL_CARD}">
+<meta name="twitter:image:alt" content="{html.escape(SOCIAL_CARD_ALT, quote=True)}">
 <link rel="stylesheet" href="{BASE_PATH}style.css">
-</head>
+{ld_script(ld) if ld else ""}</head>
 <body>
 <header><a class="brand" href="{BASE_PATH}">fdroid-kit</a> <span>docs</span></header>
 <div class="wrap">
@@ -242,7 +322,8 @@ def build(out: Path) -> dict[str, str]:
     pages: dict[str, str] = {}
     for src, slug, title, desc, _ in PAGES:
         canonical = BASE_URL + (slug + "/" if slug else "")
-        doc = shell(title, desc, canonical, render(src, by_src), slug, src)
+        doc = shell(title, desc, canonical, render(src, by_src), slug, src,
+                    json_ld(slug, title, desc, canonical, src))
         dest = out / slug / "index.html" if slug else out / "index.html"
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(doc, encoding="utf-8")
@@ -252,6 +333,7 @@ def build(out: Path) -> dict[str, str]:
         f'<h1>Page not found</h1><p><a href="{BASE_PATH}">Back to the fdroid-kit docs</a></p>',
         "-", None), encoding="utf-8")
     shutil.copy(HERE / "style.css", out / "style.css")
+    shutil.copy(HERE / SOCIAL_CARD, out / SOCIAL_CARD)
     (out / "sitemap.xml").write_text(sitemap(), encoding="utf-8")
     (out / "llms.txt").write_text(llms_txt(), encoding="utf-8")
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE_URL}sitemap.xml\n",
