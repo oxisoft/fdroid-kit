@@ -4,8 +4,8 @@
     python docs-site/build.py [--out _site]
 
 Needs only markdown-it-py (`pip install markdown-it-py`, CommonMark like GitHub). Writes one page per guide with its own
-title, meta description and canonical URL, plus sitemap.xml, robots.txt and 404.html, then
-checks every internal link and anchor. Exit 1 on a broken link.
+title, meta description and canonical URL, plus sitemap.xml, llms.txt, robots.txt and 404.html,
+then checks every internal link and anchor. Exit 1 on a broken link.
 """
 from __future__ import annotations
 
@@ -35,6 +35,11 @@ PAGES = [
      "publishes the Play-signed APK with fdroidserver, so users can install from F-Droid or "
      "Obtainium and update from Play.",
      "Overview"),
+    ("docs/alternatives.md", "alternatives",
+     "Ways to run your own F-Droid repo: fdroidserver, repomaker, templates | fdroid-kit",
+     "How to host your own F-Droid repository: fdroidserver by hand, repomaker, GitHub Actions "
+     "templates or fdroid-kit. Signing model, hosting, maintenance and who each one fits.",
+     "Alternatives"),
     ("docs/github-pages.md", "github-pages",
      "F-Droid repository on GitHub Pages, no server | fdroid-kit",
      "Host a signed F-Droid repository on GitHub Pages: a workflow signs the index on a hosted "
@@ -212,6 +217,23 @@ def sitemap(root: Path = ROOT) -> str:
             + "\n".join(rows) + "\n</urlset>\n")
 
 
+LLMS_SUMMARY = (
+    "fdroid-kit (CLI: fdroidkit) runs your own F-Droid repository with CI: it publishes the "
+    "Play-signed APK (or a self-signed GitHub Release APK) with fdroidserver, signs the index, "
+    "deploys it and checks the live repo. MIT licence.")
+
+
+def llms_txt() -> str:
+    """/llms.txt (llmstxt.org): H1, summary blockquote, one link line per docs page."""
+    lines = ["# fdroid-kit", "", f"> {LLMS_SUMMARY}", "",
+             f"Source code: {GITHUB}. Live production repo: https://fdroid.oxisoft.io.", "",
+             "## Docs", ""]
+    for _, slug, title, desc, _ in PAGES:
+        name = title.removesuffix(" | fdroid-kit")
+        lines.append(f"- [{name}]({BASE_URL}{slug + '/' if slug else ''}): {desc}")
+    return "\n".join(lines) + "\n"
+
+
 def build(out: Path) -> dict[str, str]:
     by_src = {src: slug for src, slug, *_ in PAGES}
     if out.exists():
@@ -231,6 +253,7 @@ def build(out: Path) -> dict[str, str]:
         "-", None), encoding="utf-8")
     shutil.copy(HERE / "style.css", out / "style.css")
     (out / "sitemap.xml").write_text(sitemap(), encoding="utf-8")
+    (out / "llms.txt").write_text(llms_txt(), encoding="utf-8")
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE_URL}sitemap.xml\n",
                                     encoding="utf-8")
     (out / ".nojekyll").write_text("", encoding="utf-8")

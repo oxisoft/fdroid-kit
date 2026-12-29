@@ -83,6 +83,9 @@ It wraps [fdroidserver](https://gitlab.com/fdroid/fdroidserver), it does not rep
 - **`doctor`** audits a live repo (certificate, pins, fingerprints on the page, storage budget) and
   runs as a scheduled action, so a broken repo shows up before a user reports it.
 
+The full comparison, with sources and the cases where another tool fits better, is in
+[Ways to run your own F-Droid repo](docs/alternatives.md).
+
 ## Commands (v0.1)
 
 ```

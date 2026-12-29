@@ -136,6 +136,10 @@ step 1), and add the weekly [doctor check](../examples/doctor-weekly.yml).
 
 ## Notes
 
+- Not sure fdroidkit is the right next step for your repo? [Ways to run your own F-Droid
+  repo](alternatives.md) compares it with staying on fdroidserver by hand, repomaker and the
+  GitHub Actions templates.
+
 - `fdroid init` generated your key with the same passphrase for store and key. If yours differ,
   give `keypass` its own variable: `keypass: {env: FDROID_KEY_PASS}`.
 - `fdroid update` logs `repo_icon "..." does not exist, generating placeholder`: your index ships

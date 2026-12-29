@@ -1,6 +1,7 @@
 # Setup traps
 
 Each of these cost real time on a production repo. fdroidkit handles them; this page says why.
+Still choosing a tool? See [Ways to run your own F-Droid repo](alternatives.md).
 
 - **`fdroid init` ignores a passphrase on stdin.** Pass keystore passphrases through config
   (`{env: NAME}`), not through a prompt.
