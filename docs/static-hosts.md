@@ -3,7 +3,7 @@
 An F-Droid repository is a folder of static files: a signed `entry.jar`, `index-v2.json`,
 `index-v1.jar`, the APKs and some icons. Any host that serves files exactly as uploaded can
 serve it. fdroidkit builds that folder (the landing page included); this guide shows how to
-ship it to hosts other than your own server ([rsync, Gitea action](../README.md#in-ci))
+ship it to hosts other than your own server ([nginx + rsync, Gitea action](own-server.md))
 and [GitHub Pages](github-pages.md).
 
 Status of each recipe, so you know what you are copying:

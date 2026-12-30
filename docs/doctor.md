@@ -71,7 +71,7 @@ How to bring the total down:
   before older ones move to `archive/`. The total grows with it for every app at once.
 - drop old versions from `archive/` (delete the APKs, run `fdroid update`), or stop serving the
   archive (`archive_older: 0` keeps every version in `repo/`, which is worse, not better).
-- move big apps to a host without a site limit (your own server, the Gitea action).
+- move big apps to a host without a site limit ([your own server](own-server.md), the Gitea action).
 
 On GitHub Pages with the kit's action the archive does not grow: the restore step brings back
 only what the current index lists, so steady state is `archive_older` versions per app. The

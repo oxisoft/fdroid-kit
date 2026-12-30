@@ -45,7 +45,8 @@ site      qr.svg: ok / verdict: all match
 
 Set `serverwebroot` in `fdroid/config.yml` so `publish` deploys and reads the live index back
 (without it, add `--no-deploy --no-readback` for a local try). Then automate it with the
-[Gitea / Forgejo action](#in-ci).
+[Gitea / Forgejo action](#in-ci). Step by step, with a tested nginx config:
+[docs/own-server.md](docs/own-server.md).
 
 On GitHub with no server: copy [examples/github-pages.yml](examples/github-pages.yml) into a new
 repo, run `init` once locally, put the key into the `FDROID_KEYSTORE_B64` and `FDROID_KEYSTORE_PASS`
@@ -317,6 +318,7 @@ Inputs: `source` (play | file | github-release | none), `apk`, `live-url`, `afte
 environment variables: `PLAY_SA_JSON` (or `PLAY_SA_FILE`) and the passphrase names your
 `config.yml` reads with `{env: NAME}`. The action installs fdroidkit from its own checkout into a
 throwaway venv, so the runner needs only Python 3.10+, the Android build-tools and fdroidserver.
+Server side (serverwebroot, nginx, file modes): [docs/own-server.md](docs/own-server.md).
 
 GitHub Actions + GitHub Pages (no server at all):
 
@@ -378,6 +380,7 @@ Also online at [oxisoft.github.io/fdroid-kit](https://oxisoft.github.io/fdroid-k
 - [The index key](docs/index-key.md): back it up, prove the backup with `key-check`, and what to do after a loss or a leak.
 - [Play automatic protection](docs/play-protection.md)
 - [Setup traps](docs/setup-traps.md)
+- [Own server](docs/own-server.md): nginx + rsync deploy + a Gitea / Forgejo release job, the kit's default setup.
 - [GitHub Pages](docs/github-pages.md): repo on a hosted runner + Pages, key from secrets.
 - [GitLab Pages](docs/gitlab.md): the same on GitLab CI, key from masked CI/CD variables, scheduled doctor.
 - [Other static hosts](docs/static-hosts.md): Codeberg Pages, Cloudflare Pages, Netlify, S3/R2 buckets, with each host's limits.

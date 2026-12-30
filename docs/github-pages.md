@@ -96,7 +96,7 @@ artifact, and in an `if: always()` step shreds the key and the venv.
   the index keeps (four 200 MB versions fill it), deployments time out after 10 minutes, and
   the soft bandwidth limit of 100 GB per month is about 500 downloads of a 200 MB APK. For
   an app that size keep `archive_older` at 1 or 2, and if downloads outgrow the bandwidth,
-  move the repo to your own server (Gitea action) rather than Pages.
+  move the repo to [your own server](own-server.md) (Gitea action) rather than Pages.
 - An app you sign yourself and release on GitHub can be published straight from its release:
   `source: github-release` with `github-repo: owner/name` (and optional `asset`, `tag`);
   versionCode and versionName are read from the APK.

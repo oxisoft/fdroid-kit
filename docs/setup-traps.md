@@ -14,11 +14,15 @@ Still choosing a tool? See [Ways to run your own F-Droid repo](alternatives.md).
 - **An unset `{env: NAME}` variable** is only logged by fdroidserver, then signing crashes with a
   `TypeError` from inside keytool. `fdroidkit publish` checks the variables first.
 - **umask 077 in CI makes `entry.jar` mode 0600**, rsync carries the mode to the web root, and every
-  client gets 403. Write public files under umask 022.
+  client gets 403. Write public files under umask 022 ([Own server](own-server.md#4-file-modes-the-403-trap)).
 - **rsync deploy over a non-standard ssh port**: use an ssh config alias in `serverwebroot`, the
   `user@host:port` form does not work there.
 - **Client intent filter**: serve the repo at `/fdroid/repo` so "add repo" links open the F-Droid
-  client. See [examples/nginx-fdroid.conf](../examples/nginx-fdroid.conf).
+  client. See [examples/nginx-fdroid.conf](../examples/nginx-fdroid.conf) and
+  [Own server](own-server.md).
+- **A `types { }` block in an nginx location** replaces the whole MIME map there: the APK gets its
+  type, but `index-v2.json` and `entry.jar` go out as `application/octet-stream`. Set the APK type
+  with `default_type` inside the `.apk` location instead ([Own server](own-server.md#3-nginx)).
 - **A Play-signed APK that only works when installed from Play.** If the app has Play automatic
   protection on, the APK Play generates carries a `com.pairip` licence check and shows a "get this
   app from Play" wall after an install from your repo. `add-app`, `publish` and `doctor` scan for it;

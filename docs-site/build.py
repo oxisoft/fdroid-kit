@@ -46,6 +46,11 @@ PAGES = [
      "How to host your own F-Droid repository: fdroidserver by hand, repomaker, GitHub Actions "
      "templates or fdroid-kit. Signing model, hosting, maintenance and who each one fits.",
      "Alternatives"),
+    ("docs/own-server.md", "own-server",
+     "Host an F-Droid repository on your own server: nginx + rsync | fdroid-kit",
+     "Self-host a signed F-Droid repository on your own server: fdroid deploy over rsync/ssh, a "
+     "tested nginx config (MIME, no-cache index), file modes, a Gitea/Forgejo release job, doctor.",
+     "Own server"),
     ("docs/github-pages.md", "github-pages",
      "F-Droid repository on GitHub Pages, no server | fdroid-kit",
      "Host a signed F-Droid repository on GitHub Pages: a workflow signs the index on a hosted "

@@ -77,7 +77,7 @@ section).
   secret or on the server, never in git (`publish` refuses a key inside the tree,
   `secrets-scan` checks history). Details in [Signing model](signing-model.md) and
   [Index key backup](index-key.md).
-- **Hosting:** your own server over rsync, [GitHub Pages](github-pages.md),
+- **Hosting:** [your own server over rsync](own-server.md), [GitHub Pages](github-pages.md),
   [GitLab Pages](gitlab.md) or [other static hosts](static-hosts.md).
 - **Fits:** apps that are on Google Play and should also install from your own repo, Obtainium or
   the F-Droid client, without a second signature; and anyone who wants checks run on every release

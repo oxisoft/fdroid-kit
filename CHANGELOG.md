@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Docs:** new guide [Own server](docs/own-server.md) for the kit's default setup: layout,
+  `serverwebroot` over an ssh alias, how `fdroid deploy` orders the rsync, nginx, the umask 403
+  trap, publish/refresh/remove-app with `--rsync-site`, the Gitea / Forgejo action and a weekly
+  doctor. Linked from the README, setup traps, static hosts, GitHub Pages, doctor and alternatives.
+- **Fix (example):** `examples/nginx-fdroid.conf` used a `types { }` block in `/fdroid/`, which
+  replaced nginx's MIME map there: `index-v2.json` and `entry.jar` were served as
+  `application/octet-stream`. The APK type is now set with `default_type`; read back on nginx
+  1.30.9. Also adds the port 80 to https redirect.
 - **Docs:** the docs site's sitemap.xml now carries a `<lastmod>` per page, the date of the last
   commit touching that page's source, so search engines see which guides are new or changed.
 - **Docs:** each docs deploy now notifies IndexNow (Bing, Yandex, Seznam, Naver; Bing also feeds
