@@ -39,7 +39,7 @@ On the machine that will hold the work tree (Python 3.10+, a JDK for `keytool`, 
 build-tools and [fdroidserver](https://f-droid.org/docs/Installing_the_Server_and_Repo_Tools/)):
 
 ```sh
-pip install "fdroidkit[site] @ git+https://github.com/oxisoft/fdroid-kit@v0.1.16"
+pip install "fdroidkit[site] @ git+https://github.com/oxisoft/fdroid-kit@v0.1.17"
 export FDROID_KEYSTORE_PASS="$(head -c 32 /dev/urandom | base64)"   # into your password manager
 fdroidkit --repo /srv/fdroid init --name "Example Apps" --url https://fdroid.example.com/fdroid/repo
 fdroidkit --repo /srv/fdroid add-app com.example.app --discover-signer universal.apk
@@ -142,7 +142,7 @@ only as environment variables: the Play service account and the passphrase names
 reads with `{env: NAME}`.
 
 ```yaml
-- uses: https://github.com/oxisoft/fdroid-kit/actions/gitea@v0.1.16
+- uses: https://github.com/oxisoft/fdroid-kit/actions/gitea@v0.1.17
   env:
     PLAY_SA_JSON: ${{ secrets.PLAY_SA_JSON }}
     FDROID_KEYSTORE_PASS: ${{ secrets.FDROID_KEYSTORE_PASS }}
@@ -177,7 +177,7 @@ jobs:
   doctor:
     runs-on: self-hosted
     steps:
-      - uses: https://github.com/oxisoft/fdroid-kit/actions/doctor@v0.1.16
+      - uses: https://github.com/oxisoft/fdroid-kit/actions/doctor@v0.1.17
         with: { url: https://fdroid.example.com/fdroid/repo, repo-path: /srv/fdroid }
 ```
 

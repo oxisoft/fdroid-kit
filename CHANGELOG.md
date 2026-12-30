@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.17 (2026-12-30)
 
 - **Docs:** new guide [Own server](docs/own-server.md) for the kit's default setup: layout,
   `serverwebroot` over an ssh alias, how `fdroid deploy` orders the rsync, nginx, the umask 403
