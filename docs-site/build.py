@@ -26,6 +26,8 @@ HERE = Path(__file__).resolve().parent
 BASE_URL = "https://oxisoft.github.io/fdroid-kit/"
 BASE_PATH = "/fdroid-kit/"
 GSC_FILE = "googled02e40a1bd3b1d9f.html"
+# Bing Webmaster ownership (FK-80): BingSiteAuth.xml plus the msvalidate.01 meta tag on every page.
+BING_AUTH = "952CB1F80F7000B244FA9FFDF61224C0"
 GITHUB = "https://github.com/oxisoft/fdroid-kit"
 # Social card for og:image / twitter:image (same image as the GitHub repo preview).
 SOCIAL_CARD = "social-card.png"
@@ -239,6 +241,7 @@ def shell(title: str, desc: str, canonical: str, body: str, current: str, src: s
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="msvalidate.01" content="{BING_AUTH}">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc, quote=True)}">
 <link rel="canonical" href="{canonical}">
@@ -346,6 +349,9 @@ def build(out: Path) -> dict[str, str]:
     (out / ".nojekyll").write_text("", encoding="utf-8")
     # Google Search Console ownership file (URL-prefix property, oximancer@oxisoft.io).
     (out / GSC_FILE).write_text(f"google-site-verification: {GSC_FILE}", encoding="utf-8")
+    # Bing Webmaster ownership file (site https://oxisoft.github.io/fdroid-kit/).
+    (out / "BingSiteAuth.xml").write_text(
+        f'<?xml version="1.0"?>\n<users>\n\t<user>{BING_AUTH}</user>\n</users>\n', encoding="utf-8")
     # IndexNow key file (Bing, Yandex, Seznam, Naver; Bing feeds DuckDuckGo and ChatGPT search).
     # Public by design and fixed in docs-site/indexnow-key; never remove it. docs.yml pings
     # api.indexnow.org with it after each deploy.

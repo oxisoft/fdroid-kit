@@ -28,3 +28,13 @@ def test_key_file_in_site_root_matches_stored_key(tmp_path):
     assert (tmp_path / "site" / f"{key}.txt").read_text(encoding="utf-8") == key
     # The GSC verification file stays next to it.
     assert (tmp_path / "site" / b.GSC_FILE).exists()
+
+
+def test_bing_site_auth_file_and_meta(tmp_path):
+    """FK-80: Bing Webmaster ownership (file + msvalidate.01 meta) must stay published."""
+    b = load_build()
+    b.build(tmp_path / "site")
+    xml = (tmp_path / "site" / "BingSiteAuth.xml").read_text(encoding="utf-8")
+    assert f"<user>{b.BING_AUTH}</user>" in xml
+    index = (tmp_path / "site" / "index.html").read_text(encoding="utf-8")
+    assert f'<meta name="msvalidate.01" content="{b.BING_AUTH}">' in index
