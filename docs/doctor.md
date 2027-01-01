@@ -21,6 +21,11 @@ compares the live repo with your working tree.
   entry.jar names. A mismatch means a stale CDN copy or a half-finished upload: clients reject it.
 - **index / index-v1.jar**: signed by the same key. Missing is a warning (clients before F-Droid
   1.17 cannot read the repo).
+- **index-cert / validity, key, signature**: the certificate that signs entry.jar. Expired is a
+  failure, less than 365 days left a warning; an RSA or DSA key under 2048 bits and a SHA1 or MD5
+  signature are warnings. A key made by `fdroid init` (10000 days, RSA 4096, SHA-256) shows three
+  ok rows and needs nothing. An index key cannot be renewed in place: a weak or expiring one means
+  planning a new repo and moving users over ([the index key guide](index-key.md#after-a-loss-or-a-leak)).
 - **freshness**: when the index was signed. Older than 90 days is a warning, never a failure: a
   quiet repo is not a broken one. The version check below catches a deploy that did not land.
 - **landing / fingerprint**: every SHA-256 printed on the landing page equals the repo key, and

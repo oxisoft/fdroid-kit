@@ -413,7 +413,7 @@ def _key_check(args) -> int:
     from pathlib import Path
 
     from .keycheck import KeyCheckFailed, KeyCheckOptions, KeyCheckSetupError, check_key
-    from .site.keys import KeyReadError
+    from .site.keys import KeyReadError, assess_cert
 
     local = Path(args.keycheck_repo) if args.keycheck_repo else None
     config = Path(args.config) if args.config else None
@@ -437,6 +437,10 @@ def _key_check(args) -> int:
     print(f"key-check OK: {res.keystore} alias {res.alias!r} opens, its private key signs, and its "
           f"fingerprint {res.key_fingerprint} matches {res.source}")
     print("This file can sign the repo your users already trust.")
+    if res.cert is not None:
+        mark = {"ok": "ok", "warn": "WARN", "fail": "FAIL"}
+        for subject, st, detail in assess_cert(res.cert):
+            print(f"certificate {subject:<9}  {mark[st]:<4}  {detail}")
     return 0
 
 

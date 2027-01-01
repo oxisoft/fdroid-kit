@@ -5,6 +5,9 @@ Every check reads what is actually served, never the working tree alone:
 - tls        the HTTPS certificate of the repo host is valid for more than 14 days
 - index      entry.jar is signed (jarsigner, when installed), the entry.json inside the jar
              vouches for the served index-v2.json (SHA-256), index-v1.jar has the same signer
+- index-cert the certificate that signs entry.jar: validity end (fail when expired, warning under
+             365 days), public key size (warning for RSA/DSA under 2048 bits) and signature
+             algorithm (warning for SHA1/MD5); an index key cannot be renewed in place
 - freshness  age of the signed index (a warning only: a quiet repo is not a broken one)
 - landing    every fingerprint on the landing page equals the entry.jar signer, the add-repo
              link points at this repo with that fingerprint, qr.svg encodes exactly that link
@@ -240,7 +243,7 @@ def check_index(rep: Report, net: Net, url: str, runner: Callable) -> tuple[str,
     with tempfile.TemporaryDirectory() as td:
         p = Path(td) / "entry.jar"
         p.write_bytes(jar)
-        key = keys.jar_fingerprint(p, runner=runner)
+        key, facts = keys.jar_cert(p, runner=runner)
         if shutil.which("jarsigner") or runner is not _run:
             try:
                 out = runner(["jarsigner", "-verify", str(p)])
@@ -251,6 +254,8 @@ def check_index(rep: Report, net: Net, url: str, runner: Callable) -> tuple[str,
                 rep.add("index", "entry.jar", "fail", f"signature does not verify: {e}")
         else:
             rep.add("index", "entry.jar", "warn", f"signer {key[:16]}..., not verified (no jarsigner, install a JDK)")
+    for subject, st, detail in keys.assess_cert(facts):
+        rep.add("index-cert", subject, st, detail)
     try:
         entry = _jar_entry_json(jar)
     except (KeyError, zipfile.BadZipFile, json.JSONDecodeError) as e:

@@ -24,7 +24,10 @@ ADD = f"{URL}?fingerprint={FP}"
 
 def keytool_out(fp):
     colon = ":".join(fp[i:i + 2] for i in range(0, 64, 2))
-    return f"Signer #1:\n\nCertificate #1:\nOwner: CN=example\n\t SHA256: {colon}\n"
+    return (f"Signer #1:\n\nCertificate #1:\nOwner: CN=example\n"
+            "Valid from: Sat Sep 19 13:16:39 CEST 2026 until: Wed Feb 04 12:16:39 CET 2054\n"
+            f"Certificate fingerprints:\n\t SHA256: {colon}\n"
+            "Signature algorithm name: SHA256withRSA\nSubject Public Key Algorithm: 4096-bit RSA key\n")
 
 
 def jar_with(entry: dict, marker: str) -> bytes:

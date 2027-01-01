@@ -64,6 +64,7 @@ class KeyCheckResult:
     key_fingerprint: str
     repo_fingerprint: str
     source: str
+    cert: keys.CertFacts | None = None  # validity end, key size, signature algorithm (None: unreadable)
 
 
 def _config_values(cfg: Path) -> dict:
@@ -189,6 +190,9 @@ def check_key(o: KeyCheckOptions, runner: Callable | None = None, jar_runner: Ca
             raise KeyCheckFailed(f"wrong alias: {alias!r} is not in {ks}")
         raise KeyCheckFailed(f"cannot read the certificate of {alias!r}: {e}")
     key_fp = hashlib.sha256(r.stdout).hexdigest().upper()
+    # the certificate's own facts (same parser as doctor's index-cert rows); never fatal
+    r = run(base + ["-list", "-v", "-alias", alias])
+    cert = keys.parse_cert_facts((r.stdout or b"").decode(errors="replace")) if r.returncode == 0 else None
 
     # 3. the private key behind it unlocks and signs (a CSR is signed with it; output discarded)
     r = run(base + ["-certreq", "-alias", alias, "-keypass:env", _KEY_VAR])
@@ -213,4 +217,4 @@ def check_key(o: KeyCheckOptions, runner: Callable | None = None, jar_runner: Ca
         raise KeyCheckFailed(
             f"different key: {ks} alias {alias!r} has fingerprint {key_fp}, but {source} is signed by "
             f"{repo_fp.upper()}. This file cannot sign the repo your users trust.")
-    return KeyCheckResult(ks, alias, key_fp, repo_fp.upper(), source)
+    return KeyCheckResult(ks, alias, key_fp, repo_fp.upper(), source, cert)

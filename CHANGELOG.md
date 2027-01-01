@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **doctor `index-cert` rows**: the certificate that signs `entry.jar` is now checked itself:
+  validity end (failure when expired, warning under 365 days), public key size (warning for RSA or
+  DSA under 2048 bits) and signature algorithm (warning for SHA1/MD5). It comes from the same
+  keytool call that reads the fingerprint. An index key cannot be renewed in place, so a repo owner
+  sees early when a new repo has to be planned.
+- **`fdroidkit key-check`** prints the same certificate facts for the keystore it drilled, after the
+  OK. Warnings there do not change the exit code.
+
 ## 0.1.17 (2026-12-30)
 
 - **Docs:** new guide [Own server](docs/own-server.md) for the kit's default setup: layout,

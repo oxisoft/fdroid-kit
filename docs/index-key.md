@@ -73,6 +73,12 @@ fdroidkit key-check --repo /srv/fdroid                     # vs the local repo/e
 key passphrase (JKS keystores; PKCS12 uses the store passphrase for both). The passphrase is passed
 to keytool through the environment, never on a command line, and never printed.
 
+After an OK it prints the certificate's facts, the same rows `fdroidkit doctor` shows as
+`index-cert`: validity end, key size, signature algorithm. A key made by `fdroid init` is valid for
+10000 days with RSA 4096 and SHA-256: nothing to do. A WARN (under a year left, RSA under 2048 bits,
+SHA1) does not fail the drill, but it is the signal to plan a new repo while the old key still
+signs, with the steps of [After a loss or a leak](#after-a-loss-or-a-leak): the certificate cannot be extended without a new fingerprint.
+
 Run the drill when you make a backup, after you move or re-encrypt one, and once a year. It needs
 no network write and changes nothing. A good habit is to run it against the backup copy, not the
 working key: the working key is proven by every publish anyway.

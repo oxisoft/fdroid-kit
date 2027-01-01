@@ -161,3 +161,12 @@ def test_secret_is_scrubbed_from_keytool_errors():
     assert keycheck._scrub(f"error near {SECRET} here", [SECRET]) == "error near *** here"
     with pytest.raises(KeyCheckFailed):
         raise KeyCheckFailed("x")
+
+
+def test_ok_prints_certificate_facts(repo, capsys):
+    rc, out = _run(capsys, "key-check", "--repo", str(repo))
+    assert rc == 0, out
+    # the fixture key: RSA 2048, 100 days, SHA256withRSA (keytool's default for RSA)
+    assert "certificate key        ok    2048-bit RSA" in out
+    assert "certificate validity   WARN" in out and "plan a new repo" in out
+    assert "certificate signature  ok" in out
