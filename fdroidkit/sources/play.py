@@ -26,6 +26,27 @@ def client(sa_file: str):
     return build("androidpublisher", "v3", credentials=creds, cache_discovery=False)
 
 
+# Release states that put a build in users' hands: a staged rollout (inProgress) counts,
+# a draft or halted release does not.
+LIVE_STATES = ("completed", "inProgress")
+
+
+def track_code(api, package: str, track: str = "production") -> int | None:
+    """Highest versionCode live on a track, read in a throwaway edit that is deleted again
+    (nothing is committed). None when the track has no live release."""
+    eid = api.edits().insert(packageName=package, body={}).execute()["id"]
+    try:
+        data = api.edits().tracks().get(packageName=package, editId=eid, track=track).execute()
+    finally:
+        try:
+            api.edits().delete(packageName=package, editId=eid).execute()
+        except Exception:  # noqa: BLE001 - an unreleased edit expires on its own
+            pass
+    codes = [int(c) for r in data.get("releases", []) if r.get("status") in LIVE_STATES
+             for c in r.get("versionCodes", [])]
+    return max(codes) if codes else None
+
+
 def find_universal(api, package: str, version_code: int, attempts: int = 10,
                    delay: float = 30, sleep: Callable = time.sleep) -> dict:
     """The generatedUniversalApk entry; retried while Play is still generating."""

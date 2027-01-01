@@ -278,7 +278,7 @@ leaking in. Default `true`: the kit's full stylesheet, as before.
 ### doctor
 
 ```
-fdroidkit doctor --url https://fdroid.example.com/fdroid/repo [--repo /srv/fdroid] [--json]
+fdroidkit doctor --url https://fdroid.example.com/fdroid/repo [--repo /srv/fdroid] [--json] [--upstream]
 ```
 
 Audits the repo your users actually reach, not your working tree: the TLS certificate (more than
@@ -286,7 +286,9 @@ Audits the repo your users actually reach, not your working tree: the TLS certif
 the index-v1.jar signer, the index age, every fingerprint on the landing page, the add-repo link
 and qr.svg, each app's signers (pinned in `--repo` metadata, same across versions), Play automatic
 protection in the newest APK of each app (only the dex entries are fetched, by HTTP Range), and
-whether the live versionCode lags the local metadata or index. Exit 0 healthy (warnings allowed),
+whether the live versionCode lags the local metadata or index. With `--upstream` it also warns
+when a GitHub Release or the Play track already has a newer build than the live repo (a publish
+that failed or never ran). Exit 0 healthy (warnings allowed),
 1 any failure, 3 the repo could not be read. Details: [docs/doctor.md](docs/doctor.md).
 
 ### key-check

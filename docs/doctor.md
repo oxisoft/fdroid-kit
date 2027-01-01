@@ -5,6 +5,7 @@ fdroidkit doctor --url https://fdroid.example.com/fdroid/repo
 fdroidkit doctor --repo /srv/fdroid            # URL from repo_url in config.yml
 fdroidkit doctor --url ... --repo /srv/fdroid --json
 fdroidkit doctor --url https://you.github.io/fdroid/fdroid/repo --budget github-pages
+fdroidkit doctor --repo /srv/fdroid --upstream --play-sa-file sa.json   # is anything stuck upstream?
 ```
 
 `doctor` reads what your users' F-Droid clients read. Run it after every deploy, from a cron job,
@@ -54,6 +55,35 @@ compares the live repo with your working tree.
   unset) times the newest APK of every app, which is what `repo/` holds once each app has that
   many releases. A warning when it passes 80% of the budget while today is still fine, with the
   largest `archive_older` that stays under it.
+
+- **upstream** (only with `--upstream`, see below): the upstream has no newer build than the
+  live repo.
+
+## Upstream lag
+
+The kit's promise is that your Play or GitHub builds land in your F-Droid repo. When a publish
+fails or nobody runs it, the repo stays healthy and silently old. `--upstream` compares the
+newest served versionCode of each app with where the builds come from:
+
+- **GitHub Releases**: every app with a stored source in `fdroidkit.json` of `--repo`
+  (`apps.<package>.source`, written by `add-app --from-github`). The same release `publish`
+  takes: the stored tag, else the latest non-prerelease. The versionCode comes from a `+N`
+  build suffix on the tag (`v1.4.0+42`), else from the one asset matching the stored glob named
+  `..._N.apk` or `...-N.apk`; with neither, the tag is compared with the served versionName as
+  dotted numbers, and a tag that is not a version (`nightly`) is a skip. Nothing is downloaded.
+  `$GITHUB_TOKEN` (or the source's `token: {env: NAME}`) is sent when set; public repos work
+  without it. No `--repo` = one skip row.
+- **Google Play**, only with `--play-sa-file` or `$PLAY_SA_FILE` (needs the `play` extra): the
+  highest versionCode live on `--play-track` (default `production`; a staged rollout counts, a
+  draft or halted release does not), for every served app without a GitHub source. It is read
+  in a throwaway edit that is deleted again; nothing is committed. Without a service account,
+  one skip row.
+
+Per app: **ok** when the live repo is level or ahead, **warn** `behind upstream: live N, <source>
+M; run: fdroidkit publish ...` with the command that catches up, **skip** with the reason on any
+API error (rate limit, app not in the Play account, network). A lag is never a failure: the repo
+still works for your users, it is just old. The check is opt-in so a default run makes no calls
+to GitHub or Google. On the doctor action: `upstream: true`, plus `play-sa-file` for Play.
 
 ## Storage budget
 

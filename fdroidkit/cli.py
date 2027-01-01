@@ -147,6 +147,12 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--budget", metavar="HOST|BYTES",
                    help="storage budget for the APKs of repo + archive: github-pages or gitlab-pages (1 GB site limit), a byte "
                         "count or e.g. 500M / 2G; warn at 80%%, fail at 100%% (default: report the total only)")
+    s.add_argument("--upstream", action="store_true",
+                   help="also warn when a GitHub Release (sources in fdroidkit.json) or the Play track has a newer "
+                        "versionCode than the live repo (network calls to GitHub / Google)")
+    s.add_argument("--play-sa-file", dest="doctor_play_sa", metavar="PATH",
+                   help="Play service-account JSON for --upstream (default: $PLAY_SA_FILE; without it Play is skipped)")
+    s.add_argument("--play-track", default="production", help="Play track for --upstream (default: production)")
     s.add_argument("--json", action="store_true", help="machine-readable report on stdout")
 
     s = sub.add_parser("key-check", help="restore drill: prove a keystore (e.g. your backup) opens and holds the "
@@ -383,7 +389,9 @@ def _doctor(args) -> int:
     import urllib.error
     from pathlib import Path
 
-    from .doctor import DoctorError, doctor, parse_budget
+    import os
+
+    from .doctor import DoctorError, Upstream, doctor, parse_budget
     from .publish import read_config
     from .site.keys import KeyReadError
     from .site.render import SiteError
@@ -400,7 +408,9 @@ def _doctor(args) -> int:
         return 2
     try:
         rep = doctor(url, repo=repo, site=args.site_url, scan_apks=not args.no_apk,
-                     all_versions=args.all_versions, budget=budget)
+                     all_versions=args.all_versions, budget=budget,
+                     upstream=Upstream(args.doctor_play_sa or os.environ.get("PLAY_SA_FILE") or None, args.play_track)
+                     if args.upstream else None)
     except (DoctorError, KeyReadError, SiteError, urllib.error.URLError, OSError) as e:
         print(f"fdroidkit doctor: {e}", file=sys.stderr)
         return 3

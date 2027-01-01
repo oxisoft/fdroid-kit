@@ -20,6 +20,9 @@ Every check reads what is actually served, never the working tree alone:
 - storage    bytes of every APK the signed indexes of repo/ and archive/ list, against a host
              budget (`--budget github-pages` or `gitlab-pages` = the 1 GB Pages site limit, or a byte count):
              warning from 80%, failure from 100%; sizes come from the indexes, no download
+- upstream   opt-in (`--upstream`): the latest GitHub Release of each app with a stored source
+             (fdroidkit.json) and, with a Play service account, the Play track are not ahead of
+             the live versionCode (a publish that failed or never ran); API errors are skips
 
 Exit status: 0 nothing failed (warnings allowed), 1 at least one check failed, 3 the repo could
 not be read at all.
@@ -566,11 +569,134 @@ def _fits(newest_total: int, budget: int) -> int:
     return max(1, int(budget * BUDGET_WARN // newest_total)) if newest_total else 1
 
 
+# ---- upstream lag (opt-in, --upstream) ------------------------------------------------
+
+class Upstream:
+    """Where new builds come from: GitHub Releases and a Play track. Tests replace it."""
+
+    def __init__(self, play_sa_file: str | None = None, play_track: str = "production"):
+        self.play_sa_file, self.play_track, self._api = play_sa_file, play_track, None
+
+    def github_release(self, gh_repo: str, tag: str | None, token: str | None) -> dict:
+        from .sources import github
+        return github.release(gh_repo, tag, token)
+
+    def play_setup(self) -> str | None:
+        """None when the Play client is ready, else why not (missing extra, unreadable key)."""
+        from .sources import play
+        try:
+            self._api = self._api or play.client(self.play_sa_file)
+        except Exception as e:  # noqa: BLE001 - ImportError wrapped, key file, auth libs
+            return str(e).strip()[:200]
+        return None
+
+    def play_code(self, package: str) -> int | None:
+        from .sources import play
+        return play.track_code(self._api, package, self.play_track)
+
+
+_TAG_CODE = re.compile(r"\+(\d+)$")          # our tag shape vX.Y.Z+<versionCode>
+_ASSET_CODE = re.compile(r"[_-](\d+)\.apk$")   # app_<versionCode>.apk, app-<versionCode>.apk
+
+
+def release_version(rel: dict, pattern: str = "*.apk") -> tuple[int | None, str]:
+    """(versionCode or None, versionName guess) of a release without downloading the APK:
+    the `+N` build suffix of the tag, else `_N.apk` / `-N.apk` on the one matching asset."""
+    import fnmatch
+    tag = str(rel.get("tag_name") or "")
+    name = re.sub(r"^v", "", tag.split("+")[0])
+    m = _TAG_CODE.search(tag)
+    if m:
+        return int(m.group(1)), name
+    hits = [a.get("name", "") for a in rel.get("assets") or [] if fnmatch.fnmatchcase(a.get("name", ""), pattern)]
+    m = _ASSET_CODE.search(hits[0]) if len(hits) == 1 else None
+    return (int(m.group(1)) if m else None), name
+
+
+def _vtuple(s: str) -> tuple[int, ...] | None:
+    return tuple(int(x) for x in s.split(".")) if re.fullmatch(r"\d+(\.\d+)*", s or "") else None
+
+
+def _github_sources(repo: Path) -> dict:
+    p = repo / "fdroidkit.json"
+    try:
+        apps = (json.loads(p.read_text()).get("apps") or {}) if p.exists() else {}
+    except json.JSONDecodeError:
+        return {}
+    return {pkg: a["source"] for pkg, a in sorted(apps.items())
+            if isinstance(a, dict) and isinstance(a.get("source"), dict) and a["source"].get("repo")
+            and a["source"].get("type", "github-release") == "github-release"}
+
+
+def check_upstream(rep: Report, data: dict, repo: Path | None, up: Upstream) -> None:
+    """Warn when the upstream (GitHub Release, Play track) has a newer build than the live repo:
+    a publish that failed or never ran. API errors are skips, never failures."""
+    from .sources import github
+    served = {}
+    for pkg_id, pkg in data.get("packages", {}).items():
+        vers = _versions(pkg)
+        if vers:
+            served[pkg_id] = (vers[0]["manifest"]["versionCode"], str(vers[0]["manifest"].get("versionName") or ""))
+    sources = _github_sources(repo) if repo else {}
+    if not repo:
+        rep.add("upstream", "github", "skip", "no --repo: GitHub Release sources are read from its fdroidkit.json")
+    for pkg_id, src in sources.items():
+        where = f"github {src['repo']}"
+        hint = f"run: fdroidkit publish {pkg_id} --source github-release"
+        try:
+            rel = up.github_release(src["repo"], src.get("tag"), github.token_from(src))
+        except (github.GitHubError, OSError, ValueError) as e:
+            rep.add("upstream", pkg_id, "skip", f"{where}: {e}")
+            continue
+        code, name = release_version(rel, src.get("asset") or "*.apk")
+        tag = rel.get("tag_name", "?")
+        if pkg_id not in served:
+            rep.add("upstream", pkg_id, "warn", f"not served, {where} has {tag}; {hint}")
+            continue
+        live, live_name = served[pkg_id]
+        if code is not None:
+            rep.add("upstream", pkg_id, "warn" if code > live else "ok",
+                    f"behind upstream: live {live}, {where} {code} ({tag}); {hint}" if code > live
+                    else f"live {live}, {where} {code} ({tag})")
+            continue
+        a, b = _vtuple(name), _vtuple(live_name)
+        if a is None or b is None:
+            rep.add("upstream", pkg_id, "skip", f"{where} {tag}: no versionCode in the tag (+N) or asset name "
+                    f"(_N.apk), versionName {live_name or '?'} not comparable")
+        else:
+            rep.add("upstream", pkg_id, "warn" if a > b else "ok",
+                    f"behind upstream: live {live_name} ({live}), {where} {tag}; {hint}" if a > b
+                    else f"live {live_name} ({live}), {where} {tag}")
+    rest = sorted(p for p in served if p not in sources)
+    if not up.play_sa_file:
+        if rest:
+            rep.add("upstream", "play", "skip", "no --play-sa-file / $PLAY_SA_FILE: Play tracks not read")
+        return
+    why = up.play_setup() if rest else None
+    if why:
+        rep.add("upstream", "play", "skip", f"Play not read: {why}")
+        return
+    for pkg_id in rest:
+        live = served[pkg_id][0]
+        try:
+            code = up.play_code(pkg_id)
+        except Exception as e:  # noqa: BLE001 - HttpError, auth, network: a skip, never a failure
+            rep.add("upstream", pkg_id, "skip", f"play {up.play_track}: {str(e).strip()[:160]}")
+            continue
+        if code is None:
+            rep.add("upstream", pkg_id, "skip", f"play {up.play_track}: no live release on the track")
+        elif code > live:
+            rep.add("upstream", pkg_id, "warn", f"behind upstream: live {live}, play {up.play_track} {code}; "
+                    f"run: fdroidkit publish {pkg_id} {code} <versionName> --source play")
+        else:
+            rep.add("upstream", pkg_id, "ok", f"live {live}, play {up.play_track} {code}")
+
+
 # ---- the command -------------------------------------------------------------------
 
 def doctor(url: str, repo: Path | None = None, site: str | None = None, net: Net | None = None,
            runner: Callable | None = None, scan_apks: bool = True, all_versions: bool = False,
-           budget: tuple[int, str] | None = None) -> Report:
+           budget: tuple[int, str] | None = None, upstream: Upstream | None = None) -> Report:
     net = net or Net()
     runner = runner or _run
     url = url.rstrip("/")
@@ -582,6 +708,8 @@ def doctor(url: str, repo: Path | None = None, site: str | None = None, net: Net
     check_landing(rep, net, url, rep.site, key)
     check_apps(rep, net, url, data, repo, scan_apks=scan_apks, all_versions=all_versions)
     check_storage(rep, net, url, key, data, budget, runner, keep=archive_older(repo))
+    if upstream is not None:
+        check_upstream(rep, data, repo, upstream)
     return rep
 
 

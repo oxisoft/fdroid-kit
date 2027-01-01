@@ -38,6 +38,15 @@ inputs:
   budget:
     description: "Storage budget for the APKs of repo + archive: github-pages or gitlab-pages (1 GB site limit), a byte count or e.g. 500M; warn at 80%, fail at 100% (default: total reported, no budget)"
     default: ""
+  upstream:
+    description: "true = also warn when a GitHub Release (sources in fdroidkit.json of repo-path) or the Play track has a newer versionCode than the live repo"
+    default: "false"
+  play-sa-file:
+    description: "Path of a Play service-account JSON for upstream (default $PLAY_SA_FILE; none = Play skipped). Write it from a secret in an earlier step"
+    default: ""
+  play-track:
+    description: Play track for upstream
+    default: production
   fail-on-warn:
     description: "true = a warning fails the step too (default: only failed checks do)"
     default: "false"
@@ -70,12 +79,13 @@ runs:
       env:
         KIT: ${{ github.action_path }}/../../..
         PY: ${{ steps.py.outputs.python-path }}
+        EXTRAS: ${{ inputs.upstream == 'true' && 'site,play' || 'site' }}
       run: |
         set -euo pipefail
         venv="$RUNNER_TEMP/fdroidkit-doctor-venv"
         rm -rf "$venv"
         "$PY" -m venv "$venv"
-        "$venv/bin/pip" install --quiet --disable-pip-version-check "$(cd "$KIT" && pwd)[site]"
+        "$venv/bin/pip" install --quiet --disable-pip-version-check "$(cd "$KIT" && pwd)[$EXTRAS]"
         "$venv/bin/fdroidkit" --version
         echo "FDROIDKIT_DOCTOR_VENV=$venv" >> "$GITHUB_ENV"
 
@@ -89,6 +99,9 @@ runs:
         IN_ALL: ${{ inputs.all-versions }}
         IN_APK: ${{ inputs.apk-scan }}
         IN_BUDGET: ${{ inputs.budget }}
+        IN_UPSTREAM: ${{ inputs.upstream }}
+        IN_PLAY_SA: ${{ inputs.play-sa-file }}
+        IN_PLAY_TRACK: ${{ inputs.play-track }}
         IN_STRICT: ${{ inputs.fail-on-warn }}
         IN_NAME: ${{ inputs.artifact-name }}
         SUMMARY: ${{ github.action_path }}/../../../actions/doctor/summary.py
@@ -101,6 +114,8 @@ runs:
         if [ "$IN_ALL" = "true" ]; then args+=(--all-versions); fi
         if [ "$IN_APK" = "false" ]; then args+=(--no-apk); fi
         if [ -n "$IN_BUDGET" ]; then args+=(--budget "$IN_BUDGET"); fi
+        if [ "$IN_UPSTREAM" = "true" ]; then args+=(--upstream --play-track "$IN_PLAY_TRACK"); fi
+        if [ "$IN_UPSTREAM" = "true" ] && [ -n "$IN_PLAY_SA" ]; then args+=(--play-sa-file "$IN_PLAY_SA"); fi
         out="$RUNNER_TEMP/$IN_NAME"
         mkdir -p "$out"
         report="$out/doctor.json"

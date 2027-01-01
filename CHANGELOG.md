@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **`doctor --upstream`**: warns when a GitHub Release (sources stored in `fdroidkit.json`) or the
+  Play track (`--play-sa-file` / `$PLAY_SA_FILE`, `--play-track`) has a newer versionCode than the
+  live repo, with the publish command that catches up. API errors are skips, never failures.
+  Opt-in, so a default run stays offline from GitHub and Google. The doctor actions get `upstream`,
+  `play-sa-file` and `play-track` inputs.
+
 ## 0.1.18 (2027-01-01)
 
 - **doctor `index-cert` rows**: the certificate that signs `entry.jar` is now checked itself:
