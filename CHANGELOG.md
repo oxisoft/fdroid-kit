@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.18 (2027-01-01)
 
 - **doctor `index-cert` rows**: the certificate that signs `entry.jar` is now checked itself:
   validity end (failure when expired, warning under 365 days), public key size (warning for RSA or
