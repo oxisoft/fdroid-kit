@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.19 (2027-01-02)
 
 - **`doctor --upstream`**: warns when a GitHub Release (sources stored in `fdroidkit.json`) or the
   Play track (`--play-sa-file` / `$PLAY_SA_FILE`, `--play-track`) has a newer versionCode than the

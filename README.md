@@ -7,7 +7,7 @@ adds it to your F-Droid repo, deploys it and reads it back from the live index. 
 install from F-Droid and update from Play, or the other way round, because both channels ship the
 same Google-signed APK.
 
-> Status: **v0.1.18**. Eleven commands (with `doctor`, `refresh`, `restore`, `secrets-scan`, `remove-app`, `key-check`), two publish actions, a doctor action and a GitLab CI pipeline, tested on real Play-signed
+> Status: **v0.1.19**. Eleven commands (with `doctor`, `refresh`, `restore`, `secrets-scan`, `remove-app`, `key-check`), two publish actions, a doctor action and a GitLab CI pipeline, tested on real Play-signed
 > and self-signed (GitHub Release) APKs. See the [CHANGELOG](CHANGELOG.md).
 
 **Live examples:** [fdroid.oxisoft.io](https://fdroid.oxisoft.io) (self-hosted, Play-signed apps,
@@ -23,7 +23,7 @@ On your own server (Gitea / Forgejo runner, nginx serving the repo). Needs Pytho
 (`keytool`), the Android build-tools and [fdroidserver](https://f-droid.org/docs/Installing_the_Server_and_Repo_Tools/).
 
 ```
-pip install "fdroidkit[site] @ git+https://github.com/oxisoft/fdroid-kit@v0.1.18"
+pip install "fdroidkit[site] @ git+https://github.com/oxisoft/fdroid-kit@v0.1.19"
 export FDROID_KEYSTORE_PASS="$(head -c 32 /dev/urandom | base64)"   # store it in your password manager
 fdroidkit --repo fdroid init --name "Example Apps" --url https://fdroid.example.com/fdroid/repo
 fdroidkit --repo fdroid add-app com.example.app --discover-signer universal.apk
@@ -175,7 +175,7 @@ fdroidkit --repo /srv/fdroid publish com.example.app 42 1.4.0 --source file --ap
 Tools are found on their own: build-tools from `--build-tools`, `$ANDROID_HOME`, `sdk_path` in
 config.yml or `~/android`; `fdroid` on PATH; the live URL from `repo_url`. Exit codes: 0 ok,
 1 the APK was refused, 3 setup error. `--source play` needs the `play` extra:
-`pip install "fdroidkit[play] @ git+https://github.com/oxisoft/fdroid-kit@v0.1.18"`.
+`pip install "fdroidkit[play] @ git+https://github.com/oxisoft/fdroid-kit@v0.1.19"`.
 
 ### refresh
 
@@ -310,7 +310,7 @@ loss: [docs/index-key.md](docs/index-key.md).
 Gitea / Forgejo:
 
 ```yaml
-- uses: https://github.com/oxisoft/fdroid-kit/actions/gitea@v0.1.18
+- uses: https://github.com/oxisoft/fdroid-kit/actions/gitea@v0.1.19
   env: { PLAY_SA_JSON: "${{ secrets.PLAY_SA_JSON }}" }
   with: { package: com.example.app, version-code: "42", version-name: "1.4.0", repo-path: /srv/fdroid }
 ```
@@ -325,7 +325,7 @@ Server side (serverwebroot, nginx, file modes): [docs/own-server.md](docs/own-se
 GitHub Actions + GitHub Pages (no server at all):
 
 ```yaml
-- uses: oxisoft/fdroid-kit/.github/actions/publish@v0.1.18
+- uses: oxisoft/fdroid-kit/.github/actions/publish@v0.1.19
   env:
     FDROID_KEYSTORE_B64: ${{ secrets.FDROID_KEYSTORE_B64 }}
     FDROID_KEYSTORE_PASS: ${{ secrets.FDROID_KEYSTORE_PASS }}
@@ -357,13 +357,13 @@ jobs:
   doctor:
     runs-on: ubuntu-latest
     steps:
-      - uses: oxisoft/fdroid-kit/.github/actions/doctor@v0.1.18
+      - uses: oxisoft/fdroid-kit/.github/actions/doctor@v0.1.19
         with: { url: https://fdroid.example.com/fdroid/repo }
 ```
 
-Gitea / Forgejo: `uses: https://github.com/oxisoft/fdroid-kit/actions/doctor@v0.1.18` on any runner
+Gitea / Forgejo: `uses: https://github.com/oxisoft/fdroid-kit/actions/doctor@v0.1.19` on any runner
 with Python 3.10+. Inputs: `url`, `repo-path` (adds the pin and version checks), `site-url`,
-`all-versions`, `apk-scan`, `fail-on-warn`; outputs `report` (JSON path) and `ok`. The GitHub
+`all-versions`, `apk-scan`, `upstream` (with `play-sa-file`, `play-track`), `fail-on-warn`; outputs `report` (JSON path) and `ok`. The GitHub
 action also writes a job summary and uploads the JSON as an artifact.
 Full workflow: [examples/doctor-weekly.yml](examples/doctor-weekly.yml).
 
@@ -410,8 +410,9 @@ Also online at [oxisoft.github.io/fdroid-kit](https://oxisoft.github.io/fdroid-k
 - v0.1.14: GitLab CI + GitLab Pages pipeline (publish, refresh, live read-back, scheduled doctor), `doctor --budget gitlab-pages`.
 - v0.1.15: `key-check` (restore drill: the backup keystore opens, signs and is the key behind the live index) and the index key backup/recovery guide.
 - v0.1.16: a website link per app row on the landing page (from the app's `WebSite` metadata).
-- v0.1.18: doctor `index-cert` rows (index signing certificate validity end, key size, signature algorithm) and the same facts in `key-check`.
 - v0.1.17: the [own server guide](docs/own-server.md), nginx example fix (`index-v2.json` and `entry.jar` were served as `application/octet-stream`), docs sitemap `lastmod` and IndexNow.
+- v0.1.18: doctor `index-cert` rows (index signing certificate validity end, key size, signature algorithm) and the same facts in `key-check`.
+- v0.1.19: `doctor --upstream` (warns when a GitHub Release or the Play track has a newer versionCode than the live repo, with the catch-up command).
 
 ## In production
 

@@ -85,7 +85,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       # index key setup as in your publish workflow (docs/github-pages.md)
-      - run: pip install "fdroidkit[site] @ git+https://github.com/oxisoft/fdroid-kit@v0.1.18" fdroidserver
+      - run: pip install "fdroidkit[site] @ git+https://github.com/oxisoft/fdroid-kit@v0.1.19" fdroidserver
       - run: fdroidkit --repo fdroid restore      # Pages: APKs are not in git
       - run: fdroidkit --repo fdroid remove-app "${{ inputs.package }}" --after-update "fdroidkit site" --no-deploy --no-readback
         env:
